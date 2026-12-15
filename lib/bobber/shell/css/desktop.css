@@ -1,0 +1,102 @@
+@media (min-width: 992px)  { :root { --container-width: 920px; } }
+@media (min-width: 1100px) { :root { --container-width: 960px; } }
+
+html[data-width="fluid"] {
+    --container-width: 100%;
+}
+
+html {
+
+    scrollbar-width: none;
+    overflow-x: clip;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+
+	button[name="toggle-aside"] {
+		display: none;
+	}
+
+
+    > body {
+
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        grid-template-columns:
+            [full-start] minmax(var(--gap), 1fr)
+            [content-start] minmax(0, var(--container-width))
+            [content-end] minmax(var(--gap), 1fr)
+            [full-end];
+
+        > header,
+        > footer {
+            grid-column: full-start / full-end;
+            display: grid;
+            grid-template-columns: subgrid;
+
+            > * {
+                grid-column: content-start / content-end;
+            }
+        }
+    }
+
+    &[data-layout="landing"] > body > main {
+        grid-column: full-start / full-end;
+        display: grid;
+        grid-template-columns: subgrid;
+
+        > section {
+            grid-column: full-start / full-end;
+            display: grid;
+            grid-template-columns: subgrid;
+
+            > * {
+                grid-column: content-start / content-end;
+            }
+        }
+    }
+
+    &[data-layout="aside-left"] > body {
+        grid-template-columns:
+            [full-start] minmax(var(--gap), 1fr)
+            [content-start] var(--sidebar-width) minmax(0, calc(var(--container-width) - var(--sidebar-width)))
+            [content-end] minmax(var(--gap), 1fr)
+            [full-end];
+
+        > aside[data-side="left"] {
+            grid-column: content-start / span 1;
+        }
+
+        > main {
+            grid-column: span 1 / content-end;
+            padding: var(--main-padding);
+        }
+    }
+
+    &[data-layout="aside-right"] > body {
+        grid-template-columns:
+            [full-start] minmax(var(--gap), 1fr)
+            [content-start] minmax(0, calc(var(--container-width) - var(--sidebar-width))) var(--sidebar-width)
+            [content-end] minmax(var(--gap), 1fr)
+            [full-end];
+
+        > main {
+            grid-column: content-start / span 1;
+            padding: var(--main-padding);
+        }
+
+        > aside[data-side="right"] {
+            grid-column: span 1 / content-end;
+        }
+    }
+
+}

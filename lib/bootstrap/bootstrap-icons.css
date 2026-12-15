@@ -1,0 +1,127 @@
+/* Bootstrap Icons v1.13.1 (https://icons.getbootstrap.com/)*/
+
+.bi{
+
+	/*display: contents;*/
+	display: inline-flex;
+	
+	/*line-height: 1;*/
+
+	&::before{
+	  display: inline-block;
+	  font-family: B-icons !important;
+	  font-style: normal;
+	  font-weight: normal !important;
+	  font-variant: normal;
+	  text-transform: none;
+	  line-height: 1;
+	  vertical-align: -.125em;
+	  -webkit-font-smoothing: antialiased;
+	  -moz-osx-font-smoothing: grayscale;
+	}
+
+}
+
+.bi-explicit::before { content: "\f69c"; }
+.bi-floppy::before { content: "\f7d9"; }
+.bi-eye::before { content: "\f341"; }
+.bi-code-square::before { content: "\F2C7"; }
+.bi-copy::before { content: "\f759"; }
+.bi-r-square-fill::before { content: "\f810"; }
+.bi-r-square::before { content: "\f811"; }
+.bi-table::before {content: "\f5aa";}
+.bi-columns::before { content: "\f2ce"; }
+.bi-layout-split::before { content: "\f460"; }
+.bi-database::before { content: "\f8c4"; }
+.bi-dollar::before { content: "\f636"; margin: 0 -2px;}
+.bi-image::before { content: "\f42a"; }
+.bi-film::before { content: "\f3c3"; }
+.bi-type-bold::before { content: "\f5f0"; }
+.bi-type-italic::before { content: "\f5f4"; margin: 0 -2px;}
+.bi-type-underline::before { content: "\f5f6"; }
+.bi-plus::before { content: "\F4FE"; }
+.bi-plus-square::before { content: "\F4FD"; }
+.bi-plus-circle::before { content: "\F4FA"; }
+.bi-link-45deg::before { content: "\f470"; }
+.bi-filter-square::before { content: "\F3C9"; }
+.bi-pencil-square::before { content: "\F4CA"; }
+.bi-text-center::before { content: "\F5C4"; }
+.bi-text-paragraph::before { content: "\F5C8"; }
+.bi-text-right::before { content: "\F5C9"; }
+.bi-text-left::before { content: "\F5C7"; }
+.bi-list::before{ content: "\F479"; }
+.bi-list-ul::before { content: "\F478"; }
+.bi-type-h1::before { content: "\F5F1"; padding: 0 2px;}
+.bi-type-h2::before { content: "\F5F2"; padding: 0 2px;}
+.bi-type-h3::before { content: "\F5F3"; padding: 0 2px;}
+.bi-fonts::before { content: "\F3DA"; }
+.bi-fonts::before { content: "\F3DA"; }
+.bi-upper::before { content: "\F68A"; }
+.bi-lower::before { content: "\F2A5"; }
+.bi-chevront::before { content: "\F286"; }
+.bi-chevrond::before { content: "\F282"; }
+.bi-chevronr::before { content: "\F285"; }
+.bi-chevronl::before { content: "\F284"; }
+.bi-calc::before { content: "\F1E0"; }
+.bi-box-circles::before { content: "\F1B5"; }
+
+.bi-plus-minus::before { content: "\F6AA"; }
+.bi-asterisk::before { content: "\F151"; }
+.bi-x::before { content: "\F62A"; }
+.bi-x-lg::before { content: "\F659"; }
+.bi-grip-horizonta::before { content: "\F3FD"; }
+.bi-grip-vertical::before { content: "\F3FE"; }
+.bi-dots-horizonta::before { content: "\F5D4"; }
+.bi-dots-vertical::before { content: "\F5D3"; }
+.bi-tag::before { content: "\F5B0"; }
+.bi-tags::before { content: "\F5B2"; }
+.bi-filter::before { content: "\F3CA"; }
+.bi-search::before { content: "\F52A"; }
+.bi-sort-down-alt::before { content: "\F574"; }
+.bi-list-check::before { content: "\F473"; }
+.bi-sliders::before { content: "\F56B"; }
+
+.bi-circle::before { content: "\F28A"; }
+.bi-play-circle::before { content: "\F4F3"; }
+.bi-check-circle::before { content: "\F26B"; }
+.bi-pause-circle::before { content: "\F4C2"; }
+.bi-exclamation-circle::before { content: "\F333"; }
+
+.bi-camera::before { content: "\F220"; }
+.bi-clock::before { content: "\F293"; }
+
+.bi-toggle-on::before { content: "\F5D6"; }
+.bi-toggle-off::before { content: "\F5D5"; }
+
+.bi-file-earmark-arrow-down::before { content: "\F356"; }
+.bi-file-earmark-arrow-up::before { content: "\F358"; }
+
+.bi-database-down::before { content: "\F8B2"; }
+.bi-database-up::before { content: "\F8C2"; }
+
+.bi-person-circle::before { content: "\F4D7"; }
+.bi-person-fill::before { content: "\F4DA"; }
+
+.bi-exclamation-triangle::before { content: "\F33B"; }
+
+.bi-diagram-3::before { content: "\F2EE"; }
+
+.bi-bug::before { content: "\F1DC"; }
+
+.bi-question-circle::before { content: "\F505"; }
+
+.bi-x-circle::before { content: "\F623"; }
+
+.bi-info-circle::before { content: "\F431"; }
+
+.bi-calendar3::before { content: "\F214"; }
+.bi-calendar2-date::before { content: "\F1FA"; }
+
+
+.bi-sun-fill::before{ content: "\F5A1"; }
+.bi-moon-stars::before{ content: "\F496"; }
+
+
+.bi-keyboard::before{ content: "\F451"; }
+.bi-three-dots-vertical::before{ content: "\F5D3"; }
+

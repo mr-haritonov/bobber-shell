@@ -1,0 +1,8 @@
+{
+	"layout": "landing",
+	"width": "boxed",
+	"title": "bobber-shell — Гибридная оболочка",
+	"description": "Гибридная оболочка и инструменты разработки для автономных веб-приложений",
+	"tpl": "/cnt/index/_.html",
+	"libs": []
+}

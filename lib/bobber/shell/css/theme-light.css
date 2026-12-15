@@ -1,0 +1,41 @@
+:root {
+    color-scheme: light;
+
+    --body-bg: #f1f5f9;
+    --body-color: #1e293b;
+    --body-bg-s: #ffffff;
+    --body-bg-t: #f8fafc;
+
+    --body-header-border: 1px solid #e2e8f0;
+
+    --h-color: #0f172a;
+
+    --navsite-bg: #ffffff;
+    --navsite-color: #475569;
+    --navsiteh-color: #2563eb;
+
+    --sidebar-bg: #f8fafc;
+    --sidebar-color: #334155;
+
+    --main-bg: #f1f5f9;
+
+    --footer-color: #64748b;
+    --footerh-color: #0f172a;
+
+    --a-color: #2563eb;
+    --ah-color: #1d4ed8;
+
+    --primary-color: #ffffff;
+    --primary-br: #2563eb;
+    --primary-bg: #2563eb;
+    --primary-bgh: #1d4ed8;
+
+    --border-c: #cbd5e1;
+    --control-bg-color: #ffffff;
+    --control-bg-color-disabled: #e2e8f0;
+    --control-color: #1e293b;
+    --control-border-color: #cbd5e1;
+    --control-border-color-focus: #2563eb;
+    --control-placeholder-color: #94a3b8;
+    --shimmer-glare: rgba(15, 23, 42, 0.06);
+}

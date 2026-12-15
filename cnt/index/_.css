@@ -1,0 +1,64 @@
+html[data-layout="landing"] > body > main > section {
+    min-height: 100svh;
+    padding-block: 4rem;
+    background-color: var(--body-bg-s);
+    border-bottom: var(--border-style);
+    align-content: center;
+
+    &:first-child {
+        min-height: calc(100svh - var(--navsite-mheight));
+    }
+
+    &:nth-child(even) {
+        background-color: var(--body-bg-t);
+    }
+}
+
+@scope ([data-area="hero"]) {
+
+    [data-area="hero-inner"] {
+
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        text-align: center;
+        gap: 2.4rem;
+        margin-block-end: var(--navsite-mheight);
+
+        > [data-area="hero-logo"] {
+            width: clamp(14rem, 26vmin, 20rem);
+            height: clamp(14rem, 26vmin, 20rem);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background-color: var(--hero-logo-bg);
+            color: var(--hero-logo-color);
+			border: 6px solid var(--hero-logo-border);
+            box-shadow: var(--hero-logo-shadow);
+
+            > svg {
+                width: 74%;
+                height: 74%;
+                display: block;
+            }
+        }
+
+        > [data-area="hero-text"] {
+
+            max-width: 46rem;
+
+            > h1 {
+                font-size: clamp(3.6rem, 5vw, 5.4rem);
+                line-height: 1.1;
+                letter-spacing: -0.02em;
+                margin-bottom: 1.2rem;
+            }
+
+            > p {
+                margin: 0;
+                color: var(--navsite-color);
+                font-size: 1.8rem;
+            }
+        }
+    }
+}

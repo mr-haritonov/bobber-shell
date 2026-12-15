@@ -1,0 +1,8 @@
+:root {
+    --hero-logo-bg: #ffffff;
+    --hero-logo-color: #475569;
+    --hero-logo-color: currentColor;
+    --hero-logo-border: #475569;
+    --hero-logo-border: currentColor;
+    --hero-logo-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}

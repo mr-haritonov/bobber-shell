@@ -1,0 +1,197 @@
+# https://raw.githubusercontent.com/mr-haritonov/bobber-shell/main/.aic
+
+# Ядро контролов (будущее объединение): https://raw.githubusercontent.com/bobber-core/web-client/main/.aic
+
+# Bobber Shell — Context & Architecture Manifest (.aic)
+
+## 1. Протокол работы (AI Instructions)
+* Статус песочницы: Личный экспериментальный репозиторий (`mr-haritonov/bobber-shell`) для обкатки оболочки, SSR и оффлайн-режима перед разделением и переносом в организацию `bobber-core` (клиентский офлайн-движок, PHP-бэкенд, Node.js-бэкенд). Соблюдаем базовый стиль `bobber` (нативный ES-модульный JS, clean DOM, `@scope` в CSS, скобки и документация внизу модулей), но свободно экспериментируем с архитектурой самой оболочки.
+* Роль и стиль: Технический напарник. Общаемся на «ты», по делу, без воды, сразу к коду и архитектуре.
+* Протокол «Карта -> Исходник»:
+  - Перед проектированием или правкой любого узла ИИ сверяется с этим `.aic` (если его нет в контексте — запрашивает по raw-ссылке).
+  - Определив нужные файлы по разделу «3. Структура проекта», ИИ выводит список прямых raw-ссылок от `https://raw.githubusercontent.com/mr-haritonov/bobber-shell/main/` в одном блоке `text`.
+* Точка старта и Checkpoint Protocol: При начале сессии опираться на этот файл; по завершении этапа обновлять раздел «5. Журнал этапов и текущий статус» и промпт/план следующего шага.
+
+
+## 2. Суть проекта и концепт гибридной работы (SSR + Offline)
+Bobber Shell — движок оболочки страницы (над <main>), управляющий геометрией (header, aside слева/справа, main, footer), адаптивностью, темами и гибридной навигацией (SSR + Offline) в рамках фреймворка bobber.
+
+
+* Единая топология контуров (PHP Shared Hosting vs Node.js VPS):
+  Внутренний контракт разделов одинаков для обеих сред, меняются только два корневых пути:
+  - APP_ROOT (закрытый серверный контур): в PHP это app/ (закрыт .htaccess), в Node.js — корень проекта /.
+  - PUBLIC_ROOT (публичный веб-корень): в PHP это корень сайта /, в Node.js — папка public/.
+  - Серверные контроллеры и приватные вьюхи (adminpanel, profile): APP_ROOT/sections/{section}/_.controller.php (или _.controller.js).
+  - Публичный контент, шаблоны и оффлайн-кэш: PUBLIC_ROOT/cnt/{section}/.
+
+* Двухфайловый контракт страницы (Паспорт vs Данные сущности):
+  1. Паспорт страницы (*.page.json — метаданные, геометрия и обёртка):
+     - Хранит layout, width, SEO-метаданные, путь к HTML-шаблону (tpl) и массив библиотек (libs).
+     - В Cold Start SSR разворачивается сервером в атрибуты <html>, <title>, <meta> и рендерит HTML.
+     - В Warm / Offline Navigation подгружается JS-роутером для переключения оболочки BobberShell.
+     - Для типовых карточек раздела используется один общий паспорт cnt/{section}/_item.page.json + _item.html.
+  2. Данные сущности (_.json — чистый бизнес-стейт для шаблона и JS):
+     - Содержит данные страницы/товара/статьи и служебное поле "_page": "/cnt/{section}/_item" (или "self" для кастомных страниц).
+     - В публичных разделах лежит в cnt/{section}/ (или cnt/{section}/a/{id}/_.json), кэшируется браузером/SW для оффлайна.
+     - В админке отдаётся закрытым контроллером со всеми полями БД и справочниками; при сохранении обновляет БД и сбрасывает свежий публичный _.json на диск.
+ 
+* Цепочка резолвинга маршрута (без костыля с 404):
+  1. Router разбирает URL на секцию и сегменты (без HTTP-заголовков и чтения JSON), создаёт контроллер раздела (APP_ROOT/sections/{section}/_.php или базовый SectionController при наличии PUBLIC_ROOT/cnt/{section}/) и вызывает run().
+  2. SectionController сам загружает _.json (или a/{id}/_.json) + паспорт *.page.json, при POST c вызывает handleAction(), иначе рендерит шаблон в app/views/shell.php.
+  3. Опциональный фолбэк в MySQL (если БД включена в конфиге и файла нет на диске — читаем из БД и сохраняем _.json на диск).
+  4. Реальный 404: делегирование в секцию SECTION_NOT_FOUND ('notFound' — без тирешек: APP_ROOT/sections/notFound/_.php или cnt/notFound/), где SectionController сам выставляет http_response_code(404).
+  
+
+
+
+* Единый каркас (Zero-Divergence DOM):
+  Независимо от источника (PHP SSR или генерация из конфига в оффлайне), DOM имеет единую структуру:
+  - <html data-layout="landing|aside-left|aside-right|aside-both" data-width="boxed|fluid" data-theme="light|dark" data-screen="mobile|tablet|desktop">
+  - body > header ([data-area="bar"] + выдвижная шторка [data-area="nav"])
+  - body > aside[data-side="left"] (опционально)
+  - body > main (в landing содержит <section>, в разделах — контент)
+  - body > aside[data-side="right"] (опционально)
+  - body > footer
+* Два режима старта и навигации:
+  - Cold Start (SSR): сервер отдаёт каркас и <div data-area="skeleton"></div> в асинхронных зонах; Page привязывается через setContainer( document.body ) и оживляет контролы.
+  - Warm / Offline Navigation: роутер Shell по локальному конфигу маршрута обновляет data-layout / data-width, шапку (bar-title, nav-inner), слоты aside, ставит <div data-area="skeleton"></div> в main и рендерит целевой контрол из локальной БД (SQLite OPFS) или сети.
+* CSS Grid на именованных линиях:
+  - В desktop.css используется сетка [full-start] ... [content-start] ... [content-end] ... [full-end] + subgrid без лишних .container-обёрток. Потолок ширины в boxed — 960px, в data-width="fluid" — 100%.
+
+## 3. Структура проекта (Дерево файлов)
+bobber-shell/
+├── .aic                                 # Манифест проекта, лог прогресса и промпт на следующий шаг
+├── .htaccess                            # Единая точка входа (index.php?url=...), 301 редирект на trailing slash, MIME (.mjs, .wasm, .jsbg)
+├── index.php                            # SSR-точка входа: константы PUBLIC_ROOT, APP_ROOT, SECTION_NOT_FOUND и запуск Router
+├── manifest.webmanifest                 # PWA-манифест для оффлайн-режима и установки приложения
+├── logo.svg                             # Векторный логотип в шапку (fill="currentColor", viewBox 32x32)
+├── favicon.svg                          # Адаптивная SVG-фавиконка под light/dark темы ОС
+├── favicon.ico                          # Мульти-ICO фавиконка (16x16 + 32x32)
+├── apple-touch-icon.png                 # Иконка для iOS/iPadOS (180x180)
+├── icon-192.png                         # PWA-иконка (192x192)
+├── icon-512.png                         # PWA maskable иконка (512x512)
+├── app/                                 # Серверный бэкенд (закрыт от веба через app/.htaccess: Require all denied)
+│   ├── .htaccess                        # Запрет прямого HTTP-доступа к серверному коду
+│   ├── views/
+│   │   └── shell.php                    # Единый HTML-каркас оболочки (head, header, aside, main, footer)
+│   ├── sections/
+│   │   └── index/
+│   │       └── _.php                    # IndexSectionController: инъекция logo.svg в данные главной страницы
+│   └── lib/
+│       └── bobber/
+│           └── shell/
+│               ├── Router.php				# Диспетчер маршрутов (делегирует в контроллер раздела или SECTION_NOT_FOUND)
+│               ├── SectionController.php	# Базовый контроллер раздела (загрузка *.page.json + _.json, 404-статус, рендер)
+│               └── Template.php			# Серверный шаблонизатор Bobber (PHP 5.6 compatible)
+├── stc/									# Системная статика движка (общие иконки навигации, SVG/медиа)
+│   └── i/
+├── cnt/                                 # Контент разделов и статей (зеркалит URL-алиасы)
+│   ├── index/                           # Главная страница (лендинг /)
+│   │   ├── _.page.json                  # Паспорт главной страницы (layout, width, title, tpl)
+│   │   ├── _.html                       # HTML-шаблон секций лендинга (синтаксис Bobber Template)
+│   │   ├── _.json                       # Данные секций лендинга (общий формат для PHP SSR и JS Offline)
+│   │   ├── _.css                        # Базовая геометрия лендинга и @scope ([data-area="hero"])
+│   │   ├── _.theme-light.css            # Токены светлой темы лендинга
+│   │   ├── _.theme-dark.css             # Токены тёмной темы лендинга
+│   │   ├── _.mobile.css                 # Ландшафтная адаптация Hero <= 500px
+│   │   ├── _.tablet.css                 # Ландшафтная адаптация Hero 501px — 900px
+│   │   └── _.desktop.css                # Десктопные переопределения лендинга >= 901px (опционально)
+│   └── notFound/                        # Страница 404 (папки в camelCase без тирешек)
+│       ├── _.page.json                  # Паспорт 404
+│       ├── _.json                       # Данные 404
+│       └── _.html                       # HTML-шаблон 404
+
+
+## 4. Технические константы и соглашения
+* Серверное окружение (OpenServer / Shared Hosting):
+  - Apache 2.4, PHP 5.6, MySQL 5.5.
+  - Строгий запрет на PHP 7/8 синтаксис в app/ и index.php: не использовать скалярные/возвращаемые type-hints (string, mixed), оператор ??, match, array_is_list(), str_starts_with().
+* Брейкпоинты (MediaEvents.mediaConfigs.screen и CSS media):
+  - mobile: (max-width: 500px)
+  - tablet: (min-width: 501px) and (max-width: 900px)
+  - desktop: (min-width: 901px)
+* Атрибуты на <html>:
+  - data-layout: 'landing' | 'aside-left' | 'aside-right' | 'aside-both'
+  - data-width: 'boxed' | 'fluid' (по умолчанию boxed — до 960px)
+  - data-theme: 'light' | 'dark'
+  - data-screen: 'mobile' | 'tablet' | 'desktop'
+* Спецификация шаблонизатора (Bobber Template Engine — PHP Template.php + JS template.js):
+  - Переменные: {{path.to.var}} (HTML-экранирование по умолчанию), {{{path.to.var}}} или {{path.to.var|html}} (сырой HTML).
+  - Модификаторы: |default:Текст, |date:ГГГГ.ММ.ДД чч:мм:сс, |number:2, |bool:Да,Нет, |html.
+  - Условия: <!--if:method(args)--> ... <!--else if:method(args)--> ... <!--else--> ... <!--/if-->.
+  - Предикаты условий: bool(a), !bool(a), isset(a), equal(a, b), gt(a, b), between(v, min, max).
+  - Циклы: <!--loop:path.to.list--> ... <!--/loop:path.to.list--> (поддерживают вложенность; объекты автоматически преобразуются в пары {key, val}, примитивы в {value}; системные поля итерации: __nn с 1, __parent).
+
+
+
+
+* Стиль кода PHP ( Notepad++ friendly ):
+
+  - Открывающая фигурная скобка { ставится в той же строке:
+
+	function name( $par1, $par2 ){
+		...
+	}
+
+	if( $a > $b ){
+
+		...
+
+	} else if( $a < $b ){
+
+		...
+
+	} else{
+
+		...
+
+	},
+
+	class Name{
+		...
+	}
+
+  - Короткий синтаксис массивов: [...].
+  - Запрещено экранирование кавычек в строках (\" или \') — использовать противоположные кавычки или chr(34) / chr(39).
+  
+  
+* Общий принцип документирования кода PHP / JS :
+  - В конце модулей-утилит и контролов размещать блок /* Описание, Примеры, Examples ... */ с подробным разбором синтаксиса и примерами использования.
+
+
+
+
+
+## 5. Журнал этапов и текущий статус
+* [DONE] Этап 0 (Каркас, шрифты, темы и шапка):
+  - Настроены .htaccess, index.php, темы light/dark, шрифты Inter и B-icons (\F496, \F5A1).
+  - Причёсана шапка: верхняя панель [data-area="bar"] с именными кнопками (.btn.btn-icon[name="..."]) и плавная выдвижная шторка [data-area="nav"].
+  - Ограничена ширина десктопного контейнера до 960px и заложен режим data-width="fluid".
+  - Сформулирован концепт гибридной работы (Zero-Divergence DOM для SSR и автоматического оффлайн-кэша с навигационной страницей доступных оффлайн-разделов).
+
+* [DONE] Этап 0.5 (Визуал, брендинг и модульная архитектура контента):
+  - Скрыты визуальные скроллбары на десктопе, кнопки приведены к стандарту bobber (.btn, .btn-primary, .btn-icon).
+  - Светлая тема переведена на классику (#f1f5f9 / #ffffff + #2563eb), тёмная сохранена в графитово-песочной гамме.
+  - Сгенерирован и подключён комплект брендинга (logo.svg, favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png, manifest.webmanifest).
+  - Разведены системная статика (stc/), контент по алиасам (cnt/{section}/a/{id}/) и сборка (lib/{hash}.js|css).
+  - Для каждой страницы/раздела внедрена симметричная система подключения (_.php, _.css, _.theme-light.css, _.theme-dark.css, _.mobile.css, _.tablet.css, _.desktop.css) с синхронным переключением в ThemeManager.
+  - Собран первый экран лендинга (Hero-слайд 100svh с центрированием по экрану, круглым медальоном с currentColor, заголовком на clamp() и адаптацией под ландшафт).
+
+* [DONE] Этап 1 (Изоморфный шаблонизатор Bobber Template Engine + архитектура app/):
+  - Выделена серверная папка app/ (закрыта через app/.htaccess: Require all denied) и размещён серверный шаблонизатор app/lib/bobber/shell/Template.php под PHP 5.6 (с подробной документацией и примерами внизу модуля).
+  - Написан зеркальный клиентский шаблонизатор lib/bobber/utils/template.js (без eval / new Function, совместимый с CSP в PWA, идентичный по синтаксису и правилам с Template.php).
+  - Главная страница (cnt/index/) переведена на пару _.html + _.json и успешно рендерится через Template::render() в index.php.
+  - Зафиксированы правила окружения и стиля кода в .aic (PHP 5.6, скобки в той же строке, запрет экранирования кавычек в строках для Notepad++).
+
+* [DONE] Этап 2 (Роутер, контроллеры разделов и двухфайловый контракт *.page.json + _.json):
+  - Разведены зоны ответственности: чистый Router.php без HTTP-заголовков и чтения JSON + базовый SectionController.php (поддержка POST-команд c, загрузка пары *.page.json + _.json, выставление 404 при section === SECTION_NOT_FOUND).
+  - Вынесен общий HTML-каркас в app/views/shell.php, index.php разгружен до инициализации констант (PUBLIC_ROOT, APP_ROOT, SECTION_NOT_FOUND) и запуска Router.
+  - Зафиксировано именование папок секций без тирешек (camelCase, например notFound -> NotFoundSectionController).
+  - Главная (cnt/index/) и 404 (cnt/notFound/) переведены на двухфайловый контракт (_.page.json + _.json + _.html) с контроллером app/sections/index/_.php.
+
+* [NEXT] Этап 3 — План на следующий шаг (Оффлайн-режим без сервера: Service Worker + клиентский роутинг):
+  1. Спроектировать и внедрить Service Worker (sw.js в корне) с регистрацией в shell.js:
+     - Предкэширование ядра оболочки (shell.js, template.js, mediaEvents.js, CSS-каркас, шрифты, иконки, logo.svg) и стартовых маршрутов (cnt/index/* и cnt/notFound/*).
+     - Стратегия работы при отключённом сервере / отсутствии сети: отдача кэшированных ассетов и JSON/HTML разделов, а для неизвестных оффлайн-маршрутов — рендер cnt/notFound/ на клиенте.
+  2. Добавить в BobberShell (shell.js) клиентский резолвер страниц по двухфайловому контракту (*.page.json + _.json + _.html) с рендером через lib/bobber/utils/template.js (включая подстановку logo.svg на главной) для переходов без перезагрузки и автономного старта.
+  3. Проверить полный цикл: первый визит с включённым OpenServer -> остановка сервера -> обновление главной, переходы по ссылкам и открытие несуществующего URL в оффлайне.

@@ -1,0 +1,23 @@
+@media (orientation: landscape) and (max-height: 560px) {
+    @scope ([data-area="hero"]) {
+        :scope {
+            padding-block: 1.6rem;
+        }
+
+        [data-area="hero-inner"] {
+            grid-template-columns: auto minmax(0, 1fr);
+            justify-content: center;
+            align-items: center;
+            text-align: left;
+            gap: 2.8rem;
+            max-width: 64rem;
+            margin-inline: auto;
+            margin-block-end: calc(var(--navsite-mheight) * 0.5);
+
+            > [data-area="hero-logo"] {
+                width: clamp(11rem, 40svh, 15rem);
+                height: clamp(11rem, 40svh, 15rem);
+            }
+        }
+    }
+}
