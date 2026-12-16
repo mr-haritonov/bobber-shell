@@ -84,8 +84,6 @@ bobber-shell/
 │               ├── Router.php				# Диспетчер маршрутов (делегирует в контроллер раздела или SECTION_NOT_FOUND)
 │               ├── SectionController.php	# Базовый контроллер раздела (загрузка *.page.json + _.json, 404-статус, рендер)
 │               └── Template.php			# Серверный шаблонизатор Bobber (PHP 5.6 compatible)
-├── stc/									# Системная статика движка (общие иконки навигации, SVG/медиа)
-│   └── i/
 ├── cnt/                                 # Контент разделов и статей (зеркалит URL-алиасы)
 │   ├── index/                           # Главная страница (лендинг /)
 │   │   ├── _.page.json                  # Паспорт главной страницы (layout, width, title, tpl)
@@ -102,6 +100,24 @@ bobber-shell/
 │       ├── _.html                       # HTML-шаблон 404
 │       ├── _.json                       # Данные 404
 │       └── _.css                        # Стили страницы 404 в единой стилистике с Hero
+├── lib/                                 # Клиентские модули и библиотеки (публичный контур)
+│   ├── bootstrap/
+│   │   └── bootstrap-icons.css          # Иконочный шрифт B-icons
+│   └── bobber/
+│       ├── shell/
+│       │   ├── shell.js                 # Клиентский дирижёр: OfflineRouter, ThemeManager, BobberShell
+│       │   └── css/
+│       │       ├── base.css             # Базовая типографика, переменные, reset, .btn и @scope([data-area=skeleton])
+│       │       ├── theme-light.css      # Токены светлой темы оболочки
+│       │       ├── theme-dark.css       # Токены тёмной темы оболочки
+│       │       ├── mobile.css           # Адаптивная сетка <= 500px
+│       │       ├── tablet.css           # Адаптивная сетка 501px — 900px
+│       │       └── desktop.css          # Десктопная сетка >= 901px ([full-start]..[content-start]..[full-end])
+│       └── utils/
+│           ├── mediaEvents.js           # Отслеживание брейкпоинтов экрана (mobile / tablet / desktop)
+│           └── template.js              # Изоморфный клиентский шаблонизатор (зеркало Template.php)
+├── stc/								 # Системная статика движка (общие иконки навигации, SVG/медиа)
+│   └── i/
 
 
 ## 4. Технические константы и соглашения
@@ -196,3 +212,11 @@ bobber-shell/
   - Реализован Service Worker (/sw.js, v3) с предкэшированием оболочки и контента, таймаутом 350 мс и отсечкой serverOfflineUntil для мгновенного отклика без зависаний и canceled-запросов.
   - В /lib/bobber/shell/shell.js внедрён OfflineRouter с SPA-перехватом ссылок, подменой стилей раздела по page.styles и клиентским рендером через template.js (включая локальный 404).
   - Сверстана страница 404 (cnt/notFound/_.html + _.css) в едином стиле с Hero.
+  
+  * [NEXT] Этап 4 (Раздел «Инструменты» cnt/tools/, геометрия aside-left и динамическая навигация):
+  - Создать публичный раздел «Инструменты» (cnt/tools/) для размещения автономных одностраничных утилит (SVG-редактор иконок, подготовка контента для ИИ и др.):
+    * Каталог инструментов: cnt/tools/_.page.json (layout: "aside-left"), _.json, _.html, _.css.
+    * Карточки инструментов: общий паспорт cnt/tools/_item.page.json + _item.html и сущности cnt/tools/a/{id}/_.json (с поддержкой embedded/standalone режимов инструментов в оффлайне).
+  - Реализовать единый реестр навигации (общий источник для PHP shell.php и JS OfflineRouter) для вывода меню разделов в [data-area="nav-inner"] и списка доступных оффлайн-инструментов.
+  - Научить OfflineRouter.#applyPage() динамически управлять слотами <aside data-side="left|right"> и кнопкой button[name="toggle-aside"] при переходах между layout="landing" и layout="aside-left", а также обновлять индикатор статуса сети в шапке и режим макета в <footer>.
+  - Добавить файлы раздела tools/ в стратегию кэширования sw.js, чтобы все инструменты гарантированно попадали в «закрома» и запускались без сети.
