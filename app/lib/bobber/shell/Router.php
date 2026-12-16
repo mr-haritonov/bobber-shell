@@ -12,7 +12,7 @@ class Router{
 
 		$subSegments = array_slice( $segments, 1 );
 
-		if( $section !== '' ){
+		if( Core::isFilled( $section ) ){
 
 			$controller = $this->createController( $section );
 
@@ -53,7 +53,9 @@ class Router{
 	}
 
 	private function sanitizeSegment( $seg ){
+
 		return preg_replace( '/[^a-zA-Z0-9_-]/', '', (string)$seg );
+
 	}
 
 	private function resolveControllerClass( $section ){

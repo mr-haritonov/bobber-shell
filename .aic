@@ -81,9 +81,11 @@ bobber-shell/
 │   └── lib/
 │       └── bobber/
 │           └── shell/
-│               ├── Router.php				# Диспетчер маршрутов (делегирует в контроллер раздела или SECTION_NOT_FOUND)
-│               ├── SectionController.php	# Базовый контроллер раздела (загрузка *.page.json + _.json, 404-статус, рендер)
-│               └── Template.php			# Серверный шаблонизатор Bobber (PHP 5.6 compatible)
+│           │   ├── Router.php				# Диспетчер маршрутов (делегирует в контроллер раздела или SECTION_NOT_FOUND)
+│           │   ├── SectionController.php	# Базовый контроллер раздела (загрузка *.page.json + _.json, 404-статус, рендер)
+│           │   └── Template.php			# Серверный шаблонизатор Bobber (PHP 5.6 compatible)
+│           └── utils/                      # Серверные утилиты и хелперы (статические классы, подключаются явно через require_once)
+│               └── Core.php                # Базовые проверки типов и значений (isEmpty, isFilled и др. — зеркало utils/core.js)
 ├── cnt/                                 # Контент разделов и статей (зеркалит URL-алиасы)
 │   ├── index/                           # Главная страница (лендинг /)
 │   │   ├── _.page.json                  # Паспорт главной страницы (layout, width, title, tpl)
@@ -139,6 +141,9 @@ bobber-shell/
   - Условия: <!--if:method(args)--> ... <!--else if:method(args)--> ... <!--else--> ... <!--/if-->.
   - Предикаты условий: bool(a), !bool(a), isset(a), equal(a, b), gt(a, b), between(v, min, max).
   - Циклы: <!--loop:path.to.list--> ... <!--/loop:path.to.list--> (поддерживают вложенность; объекты автоматически преобразуются в пары {key, val}, примитивы в {value}; системные поля итерации: __nn с 1, __parent).
+* Серверные утилиты и хелперы (app/lib/bobber/utils/):
+  - Размещаются в `app/lib/bobber/utils/` как статические классы (`Core::isFilled()`, `Core::isEmpty()` и др.), зеркалящие клиентские модули из `lib/bobber/utils/`.
+  - Автозагрузчик (spl_autoload_register) не используется: зависимости подключаются явно вверху файла через `require_once APP_ROOT . '/lib/bobber/utils/Core.php';`.
 
 
 

@@ -8,10 +8,17 @@ define( 'APP_ROOT', __DIR__ . '/app' );
 define( 'SECTION_NOT_FOUND', 'notFound' );
 
 
+require_once APP_ROOT . '/lib/bobber/utils/Core.php';
+
 require_once APP_ROOT . '/lib/bobber/shell/Template.php';
-require_once APP_ROOT . '/lib/bobber/shell/SectionController.php';
+
 require_once APP_ROOT . '/lib/bobber/shell/Router.php';
 
+require_once APP_ROOT . '/lib/bobber/shell/SectionController.php';
+
+
 $url = isset( $_GET['url'] ) ? $_GET['url'] : '';
+
 $router = new Router();
+
 $router->dispatch( $url );
