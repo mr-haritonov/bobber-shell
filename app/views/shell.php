@@ -16,18 +16,28 @@
 		<!-- 1. Базовая геометрия, иконки и стили контента -->
 		<link rel="stylesheet" href="/lib/bobber/shell/css/base.css">
 		<link rel="stylesheet" href="/lib/bootstrap/bootstrap-icons.css">
+		
+		<!--
+		Чтобы при переходе между разделами на клиенте (index <-> notFound <-> любой раздел)
+		JS мог чисто заменить CSS-файлы предыдущего раздела на CSS нового, добавим атрибут data-section-sheet на те <link>,
+		которые подключают cnt/{section}/_.*.css
+		-->
+		
+		
+		
+		
 		<?php if( $cntPath && is_file( $cntPath . '/_.css' ) ): ?>
-			<link rel="stylesheet" href="<?= $cntDir ?>/_.css">
+			<link rel="stylesheet" href="<?= $cntDir ?>/_.css" data-section-sheet>
 		<?php endif; ?>
 
 		<!-- 2. Светлая и тёмная темы (оболочка + контент) -->
 		<link rel="stylesheet" href="/lib/bobber/shell/css/theme-light.css" id="theme-light" data-theme-sheet="light" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)">
 		<link rel="stylesheet" href="/lib/bobber/shell/css/theme-dark.css"  id="theme-dark"  data-theme-sheet="dark"  media="(prefers-color-scheme: dark)">
 		<?php if( $cntPath && is_file( $cntPath . '/_.theme-light.css' ) ): ?>
-			<link rel="stylesheet" href="<?= $cntDir ?>/_.theme-light.css" data-theme-sheet="light" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)">
+			<link rel="stylesheet" href="<?= $cntDir ?>/_.theme-light.css" data-section-sheet data-theme-sheet="light" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)">
 		<?php endif; ?>
 		<?php if( $cntPath && is_file( $cntPath . '/_.theme-dark.css' ) ): ?>
-			<link rel="stylesheet" href="<?= $cntDir ?>/_.theme-dark.css"  data-theme-sheet="dark"  media="(prefers-color-scheme: dark)">
+			<link rel="stylesheet" href="<?= $cntDir ?>/_.theme-dark.css" data-section-sheet  data-theme-sheet="dark"  media="(prefers-color-scheme: dark)">
 		<?php endif; ?>
 
 		<!-- Мгновенное применение сохранённой темы до рендера body -->
@@ -48,13 +58,13 @@
 		<link rel="stylesheet" href="/lib/bobber/shell/css/tablet.css"  media="(min-width: 501px) and (max-width: 900px)">
 		<link rel="stylesheet" href="/lib/bobber/shell/css/desktop.css" media="(min-width: 901px)">
 		<?php if( $cntPath && is_file( $cntPath . '/_.mobile.css' ) ): ?>
-			<link rel="stylesheet" href="<?= $cntDir ?>/_.mobile.css"  media="(max-width: 500px)">
+			<link rel="stylesheet" href="<?= $cntDir ?>/_.mobile.css" data-section-sheet  media="(max-width: 500px)">
 		<?php endif; ?>
 		<?php if( $cntPath && is_file( $cntPath . '/_.tablet.css' ) ): ?>
-			<link rel="stylesheet" href="<?= $cntDir ?>/_.tablet.css"  media="(min-width: 501px) and (max-width: 900px)">
+			<link rel="stylesheet" href="<?= $cntDir ?>/_.tablet.css" data-section-sheet  media="(min-width: 501px) and (max-width: 900px)">
 		<?php endif; ?>
 		<?php if( $cntPath && is_file( $cntPath . '/_.desktop.css' ) ): ?>
-			<link rel="stylesheet" href="<?= $cntDir ?>/_.desktop.css" media="(min-width: 901px)">
+			<link rel="stylesheet" href="<?= $cntDir ?>/_.desktop.css" data-section-sheet media="(min-width: 901px)">
 		<?php endif; ?>
 
 		<!-- 4. Ранний модуль каркаса -->

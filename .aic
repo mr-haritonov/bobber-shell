@@ -70,6 +70,7 @@ bobber-shell/
 ├── apple-touch-icon.png                 # Иконка для iOS/iPadOS (180x180)
 ├── icon-192.png                         # PWA-иконка (192x192)
 ├── icon-512.png                         # PWA maskable иконка (512x512)
+├── sw.js                                # Service Worker (v3): Cache First для ядра, SWR + backoff для cnt/*
 ├── app/                                 # Серверный бэкенд (закрыт от веба через app/.htaccess: Require all denied)
 │   ├── .htaccess                        # Запрет прямого HTTP-доступа к серверному коду
 │   ├── views/
@@ -98,8 +99,9 @@ bobber-shell/
 │   │   └── _.desktop.css                # Десктопные переопределения лендинга >= 901px (опционально)
 │   └── notFound/                        # Страница 404 (папки в camelCase без тирешек)
 │       ├── _.page.json                  # Паспорт 404
+│       ├── _.html                       # HTML-шаблон 404
 │       ├── _.json                       # Данные 404
-│       └── _.html                       # HTML-шаблон 404
+│       └── _.css                        # Стили страницы 404 в единой стилистике с Hero
 
 
 ## 4. Технические константы и соглашения
@@ -189,9 +191,8 @@ bobber-shell/
   - Зафиксировано именование папок секций без тирешек (camelCase, например notFound -> NotFoundSectionController).
   - Главная (cnt/index/) и 404 (cnt/notFound/) переведены на двухфайловый контракт (_.page.json + _.json + _.html) с контроллером app/sections/index/_.php.
 
-* [NEXT] Этап 3 — План на следующий шаг (Оффлайн-режим без сервера: Service Worker + клиентский роутинг):
-  1. Спроектировать и внедрить Service Worker (sw.js в корне) с регистрацией в shell.js:
-     - Предкэширование ядра оболочки (shell.js, template.js, mediaEvents.js, CSS-каркас, шрифты, иконки, logo.svg) и стартовых маршрутов (cnt/index/* и cnt/notFound/*).
-     - Стратегия работы при отключённом сервере / отсутствии сети: отдача кэшированных ассетов и JSON/HTML разделов, а для неизвестных оффлайн-маршрутов — рендер cnt/notFound/ на клиенте.
-  2. Добавить в BobberShell (shell.js) клиентский резолвер страниц по двухфайловому контракту (*.page.json + _.json + _.html) с рендером через lib/bobber/utils/template.js (включая подстановку logo.svg на главной) для переходов без перезагрузки и автономного старта.
-  3. Проверить полный цикл: первый визит с включённым OpenServer -> остановка сервера -> обновление главной, переходы по ссылкам и открытие несуществующего URL в оффлайне.
+* [DONE] Этап 3 (Оффлайн-режим «Закрома» + SPA/Offline-роутинг):
+  - Настроен локальный SSL-сертификат с SAN для https://bobber-shell/ в OpenServer.
+  - Реализован Service Worker (/sw.js, v3) с предкэшированием оболочки и контента, таймаутом 350 мс и отсечкой serverOfflineUntil для мгновенного отклика без зависаний и canceled-запросов.
+  - В /lib/bobber/shell/shell.js внедрён OfflineRouter с SPA-перехватом ссылок, подменой стилей раздела по page.styles и клиентским рендером через template.js (включая локальный 404).
+  - Сверстана страница 404 (cnt/notFound/_.html + _.css) в едином стиле с Hero.

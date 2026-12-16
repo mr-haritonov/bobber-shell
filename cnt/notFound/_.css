@@ -1,0 +1,50 @@
+html[data-layout="landing"] > body > main > section[data-area="not-found"] {
+    min-height: calc(100svh - var(--navsite-mheight));
+    padding-block: 4rem;
+    background-color: var(--body-bg-s);
+    display: grid;
+    align-content: center;
+}
+
+@scope ([data-area="not-found"]) {
+
+    [data-area="not-found-inner"] {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        text-align: center;
+        gap: 2.2rem;
+        margin-block-end: var(--navsite-mheight);
+
+        > [data-area="not-found-code"] {
+            font-family: var(--h-family);
+            font-size: clamp(7.2rem, 14vw, 12rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            color: var(--a-color);
+            user-select: none;
+        }
+
+        > [data-area="not-found-text"] {
+            max-width: 44rem;
+
+            > h1 {
+                font-size: clamp(2.4rem, 3.6vw, 3.2rem);
+                line-height: 1.2;
+                margin-bottom: 1rem;
+            }
+
+            > p {
+                margin: 0;
+                color: var(--navsite-color);
+                font-size: 1.6rem;
+            }
+        }
+
+        > .btn {
+            justify-self: center;
+            margin-top: 0.4rem;
+        }
+    }
+}
