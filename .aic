@@ -26,37 +26,44 @@ Bobber Shell — движок оболочки страницы (над <main>),
 
 * Двухфайловый контракт страницы (Паспорт vs Данные сущности):
   1. Паспорт страницы (*.page.json — метаданные, геометрия и обёртка):
-     - Хранит layout, width, SEO-метаданные, путь к HTML-шаблону (tpl) и массив библиотек (libs).
+     - Хранит layout, aside, width, back (опциональный URL для иконочной кнопки возврата в шапке), SEO-метаданные, путь к HTML-шаблону (tpl) и массив библиотек (libs).
      - В Cold Start SSR разворачивается сервером в атрибуты <html>, <title>, <meta> и рендерит HTML.
      - В Warm / Offline Navigation подгружается JS-роутером для переключения оболочки BobberShell.
      - Для типовых карточек раздела используется один общий паспорт cnt/{section}/_item.page.json + _item.html.
   2. Данные сущности (_.json — чистый бизнес-стейт для шаблона и JS):
-     - Содержит данные страницы/товара/статьи и служебное поле "_page": "/cnt/{section}/_item" (или "self" для кастомных страниц).
-     - В публичных разделах лежит в cnt/{section}/ (или cnt/{section}/a/{id}/_.json), кэшируется браузером/SW для оффлайна.
+     - Содержит данные страницы/товара/статьи, опциональные переопределения ("title", "_libs", "_page": "/cnt/{section}/_item" или "self").
+     - В публичных разделах лежит в cnt/{section}/ (или cnt/{section}/a/{id}/_.json), а персональные ассеты карточки (_.css, js/) — рядом в cnt/{section}/a/{id}/.
      - В админке отдаётся закрытым контроллером со всеми полями БД и справочниками; при сохранении обновляет БД и сбрасывает свежий публичный _.json на диск.
  
 * Цепочка резолвинга маршрута (без костыля с 404):
   1. Router разбирает URL на секцию и сегменты (без HTTP-заголовков и чтения JSON), создаёт контроллер раздела (APP_ROOT/sections/{section}/_.php или базовый SectionController при наличии PUBLIC_ROOT/cnt/{section}/) и вызывает run().
-  2. SectionController сам загружает _.json (или a/{id}/_.json) + паспорт *.page.json, при POST c вызывает handleAction(), иначе рендерит шаблон в app/views/shell.php.
+  2. SectionController сам загружает _.json (или a/{id}/_.json) + паспорт *.page.json, подхватывает переопределения title / _libs / _itemDir, при POST c вызывает handleAction(), иначе рендерит шаблон в app/views/shell.php.
   3. Опциональный фолбэк в MySQL (если БД включена в конфиге и файла нет на диске — читаем из БД и сохраняем _.json на диск).
   4. Реальный 404: делегирование в секцию SECTION_NOT_FOUND ('notFound' — без тирешек: APP_ROOT/sections/notFound/_.php или cnt/notFound/), где SectionController сам выставляет http_response_code(404).
   
 
 
 
-* Единый каркас (Zero-Divergence DOM):
+* Единый каркас (Zero-Divergence DOM) и двухмерная модель макетов:
   Независимо от источника (PHP SSR или генерация из конфига в оффлайне), DOM имеет единую структуру:
-  - <html data-layout="landing|aside-left|aside-right|aside-both" data-width="boxed|fluid" data-theme="light|dark" data-screen="mobile|tablet|desktop">
-  - body > header ([data-area="bar"] + выдвижная шторка [data-area="nav"])
-  - body > aside[data-side="left"] (опционально)
-  - body > main (в landing содержит <section>, в разделах — контент)
-  - body > aside[data-side="right"] (опционально)
+  - <html data-layout="landing|page" data-aside="none|left|right|both" data-width="boxed|fluid" data-theme="light|dark" data-screen="mobile|tablet|desktop">
+  - body > header ([data-area="bar"] + выдвижная шторка [data-area="nav"] из единого реестра /cnt/nav.json)
+  - body > aside[data-side="left"] (опционально при data-aside="left|both"; на tablet/mobile сворачивается под кнопку button[name="toggle-aside"] в шапке)
+  - body > main (в landing содержит <section> с чередующимися фонами; в page — единый контент-блок поверхности --main-bg на подложке --body-bg)
+  - body > aside[data-side="right"] (опционально при data-aside="right|both"; на tablet/mobile перекидывается вниз под <main> через order: 2)
   - body > footer
+  - Правило ширины: <header> и <footer> всегда ограничены --nav-width (960px); режим data-width="fluid" раздувает только контентную область ([content-start]..[content-end]) для полноэкранных сервисов и инструментов.
+
 * Два режима старта и навигации:
   - Cold Start (SSR): сервер отдаёт каркас и <div data-area="skeleton"></div> в асинхронных зонах; Page привязывается через setContainer( document.body ) и оживляет контролы.
-  - Warm / Offline Navigation: роутер Shell по локальному конфигу маршрута обновляет data-layout / data-width, шапку (bar-title, nav-inner), слоты aside, ставит <div data-area="skeleton"></div> в main и рендерит целевой контрол из локальной БД (SQLite OPFS) или сети.
+  - Warm / Offline Navigation: OfflineRouter в shell.js по паспорту и _.json обновляет data-layout / data-aside / data-width, кнопку возврата a[name="nav-back"], слоты aside, подменяет стили раздела/карточки и последовательно загружает скрипты из page.libs.
 * CSS Grid на именованных линиях:
-  - В desktop.css используется сетка [full-start] ... [content-start] ... [content-end] ... [full-end] + subgrid без лишних .container-обёрток. Потолок ширины в boxed — 960px, в data-width="fluid" — 100%.
+  - В desktop.css используется сетка [full-start] ... [content-start] ... [content-end] ... [full-end] + subgrid без лишних .container-обёрток. Потолок ширины в boxed — 960px, в data-width="fluid" — calc(100% - var(--gap2)).
+
+* Стратегия кэширования Service Worker (/sw.js):
+  - В PRECACHE_URLS (CACHE_CORE) фиксируется только железный минимум: каркас оболочки, шрифты, общие иконки, /cnt/nav.json, базовая главная (cnt/index/), 404 (cnt/notFound/) и только корневые паспорта/оглавления публичных разделов (например cnt/tools/_.json + _item.page.json).
+  - Частные файлы конкретных инструментов, статей и карточек (cnt/{section}/a/{id}/*) в PRECACHE_URLS не вписываются: sw.js автоматически кэширует их в CACHE_DATA на лету при первом открытии по тактике staleWhileRevalidate / cacheFirst (кэшируются только ответы res.ok).
+
 
 ## 3. Структура проекта (Дерево файлов)
 bobber-shell/
@@ -70,7 +77,7 @@ bobber-shell/
 ├── apple-touch-icon.png                 # Иконка для iOS/iPadOS (180x180)
 ├── icon-192.png                         # PWA-иконка (192x192)
 ├── icon-512.png                         # PWA maskable иконка (512x512)
-├── sw.js                                # Service Worker (v3): Cache First для ядра, SWR + backoff для cnt/*
+├── sw.js                                # Service Worker (v5): Cache First для ядра, SWR + backoff для cnt/*, автокэш инструментов
 ├── app/                                 # Серверный бэкенд (закрыт от веба через app/.htaccess: Require all denied)
 │   ├── .htaccess                        # Запрет прямого HTTP-доступа к серверному коду
 │   ├── views/
@@ -82,13 +89,14 @@ bobber-shell/
 │       └── bobber/
 │           └── shell/
 │           │   ├── Router.php				# Диспетчер маршрутов (делегирует в контроллер раздела или SECTION_NOT_FOUND)
-│           │   ├── SectionController.php	# Базовый контроллер раздела (загрузка *.page.json + _.json, 404-статус, рендер)
+│           │   ├── SectionController.php	# Базовый контроллер раздела (загрузка *.page.json + _.json, back, libs, 404-статус, рендер)
 │           │   └── Template.php			# Серверный шаблонизатор Bobber (PHP 5.6 compatible)
 │           └── utils/                      # Серверные утилиты и хелперы (статические классы, подключаются явно через require_once)
 │               └── Core.php                # Базовые проверки типов и значений (isEmpty, isFilled и др. — зеркало utils/core.js)
 ├── cnt/                                 # Контент разделов и статей (зеркалит URL-алиасы)
+│   ├── nav.json                         # Единый реестр пунктов шторки навигации (для PHP shell.php и JS OfflineRouter)
 │   ├── index/                           # Главная страница (лендинг /)
-│   │   ├── _.page.json                  # Паспорт главной страницы (layout, width, title, tpl)
+│   │   ├── _.page.json                  # Паспорт главной страницы (layout: "landing", width, title, tpl)
 │   │   ├── _.html                       # HTML-шаблон секций лендинга (синтаксис Bobber Template)
 │   │   ├── _.json                       # Данные секций лендинга (общий формат для PHP SSR и JS Offline)
 │   │   ├── _.css                        # Базовая геометрия лендинга и @scope ([data-area="hero"])
@@ -97,6 +105,16 @@ bobber-shell/
 │   │   ├── _.mobile.css                 # Ландшафтная адаптация Hero <= 500px
 │   │   ├── _.tablet.css                 # Ландшафтная адаптация Hero 501px — 900px
 │   │   └── _.desktop.css                # Десктопные переопределения лендинга >= 901px (опционально)
+│   ├── tools/                           # Раздел «Инструменты» (/tools/ и автономные утилиты /tools/{id}/)
+│   │   ├── _.page.json                  # Паспорт списка инструментов (layout: "page", aside: "none", width: "boxed")
+│   │   ├── _.json                       # Оглавление и список ссылок на инструменты
+│   │   ├── _.html                       # Шаблон списка инструментов
+│   │   ├── _.css                        # Стили списка и рабочей области инструментов
+│   │   ├── _item.page.json              # Общий паспорт карточки инструмента (layout: "page", width: "fluid", back: "/tools/")
+│   │   ├── _item.html                   # Общий шаблон карточки инструмента
+│   │   └── a/
+│   │       ├── icon-font/               # Редактор шрифтов IconFont Studio WOFF2 (*.json, *.css, js/)
+│   │       └── ai-context/              # Сборщик контекста для ИИ (*.json)
 │   └── notFound/                        # Страница 404 (папки в camelCase без тирешек)
 │       ├── _.page.json                  # Паспорт 404
 │       ├── _.html                       # HTML-шаблон 404
@@ -131,8 +149,9 @@ bobber-shell/
   - tablet: (min-width: 501px) and (max-width: 900px)
   - desktop: (min-width: 901px)
 * Атрибуты на <html>:
-  - data-layout: 'landing' | 'aside-left' | 'aside-right' | 'aside-both'
-  - data-width: 'boxed' | 'fluid' (по умолчанию boxed — до 960px)
+  - data-layout: 'landing' | 'page'
+  - data-aside: 'none' | 'left' | 'right' | 'both' (по умолчанию 'none')
+  - data-width: 'boxed' | 'fluid' (по умолчанию 'boxed' — до 960px; 'fluid' расширяет только контентную область, оставляя header и footer в 960px)
   - data-theme: 'light' | 'dark'
   - data-screen: 'mobile' | 'tablet' | 'desktop'
 * Спецификация шаблонизатора (Bobber Template Engine — PHP Template.php + JS template.js):
@@ -144,8 +163,8 @@ bobber-shell/
 * Серверные утилиты и хелперы (app/lib/bobber/utils/):
   - Размещаются в `app/lib/bobber/utils/` как статические классы (`Core::isFilled()`, `Core::isEmpty()` и др.), зеркалящие клиентские модули из `lib/bobber/utils/`.
   - Автозагрузчик (spl_autoload_register) не используется: зависимости подключаются явно вверху файла через `require_once APP_ROOT . '/lib/bobber/utils/Core.php';`.
-
-
+* Автономность модулей инструментов (cnt/{section}/a/{id}/):
+  - Все внутренние скрипты, воркеры и WASM-ресурсы внутри инструмента должны резолвить пути относительно расположения самого модуля (`new URL('./...', import.meta.url)` в ES-модулях и `new URL('./...', self.location.href)` в Web Workers), а не относительно URL страницы в адресной строке.
 
 
 * Стиль кода PHP ( Notepad++ friendly ):
@@ -167,15 +186,15 @@ bobber-shell/
 	} else{
 
 		...
-
-	},
+	}
+   
 
 	class Name{
 		...
 	}
 
   - Короткий синтаксис массивов: [...].
-  - Запрещено экранирование кавычек в строках (\" или \') — использовать противоположные кавычки или chr(34) / chr(39).
+  - Запрещено экранирование кавычек в строках (" или ') — использовать противоположные кавычки или chr(34) / chr(39).
   
   
 * Общий принцип документирования кода PHP / JS :
@@ -217,11 +236,16 @@ bobber-shell/
   - Реализован Service Worker (/sw.js, v3) с предкэшированием оболочки и контента, таймаутом 350 мс и отсечкой serverOfflineUntil для мгновенного отклика без зависаний и canceled-запросов.
   - В /lib/bobber/shell/shell.js внедрён OfflineRouter с SPA-перехватом ссылок, подменой стилей раздела по page.styles и клиентским рендером через template.js (включая локальный 404).
   - Сверстана страница 404 (cnt/notFound/_.html + _.css) в едином стиле с Hero.
-  
-  * [NEXT] Этап 4 (Раздел «Инструменты» cnt/tools/, геометрия aside-left и динамическая навигация):
-  - Создать публичный раздел «Инструменты» (cnt/tools/) для размещения автономных одностраничных утилит (SVG-редактор иконок, подготовка контента для ИИ и др.):
-    * Каталог инструментов: cnt/tools/_.page.json (layout: "aside-left"), _.json, _.html, _.css.
-    * Карточки инструментов: общий паспорт cnt/tools/_item.page.json + _item.html и сущности cnt/tools/a/{id}/_.json (с поддержкой embedded/standalone режимов инструментов в оффлайне).
-  - Реализовать единый реестр навигации (общий источник для PHP shell.php и JS OfflineRouter) для вывода меню разделов в [data-area="nav-inner"] и списка доступных оффлайн-инструментов.
-  - Научить OfflineRouter.#applyPage() динамически управлять слотами <aside data-side="left|right"> и кнопкой button[name="toggle-aside"] при переходах между layout="landing" и layout="aside-left", а также обновлять индикатор статуса сети в шапке и режим макета в <footer>.
-  - Добавить файлы раздела tools/ в стратегию кэширования sw.js, чтобы все инструменты гарантированно попадали в «закрома» и запускались без сети.
+
+* [DONE] Этап 4 (Двухмерная геометрия макетов, раздел «Инструменты» и интеграция IconFont Studio WOFF2):
+  - Перестроена модель геометрии оболочки (desktop.css, tablet.css, mobile.css, shell.php, shell.js): разделены data-layout="landing|page" и data-aside="none|left|right|both"; при data-width="fluid" раздувается только контентная область, а header и footer остаются в --nav-width (960px).
+  - Внедрён единый реестр навигации /cnt/nav.json (синхронный для PHP SSR и JS OfflineRouter).
+  - Добавлена поддержка поля "back" в паспорте страницы (иконочная кнопка возврата a[name="nav-back"] рядом с логотипом в шапке), переопределение title из _.json, подключение персонального a/{id}/_.css и последовательная загрузка скриптов из _libs / page.libs.
+  - Создан раздел cnt/tools/ (layout: "page", aside: "none") и успешно портирован первый боевой инструмент — IconFont Studio WOFF2 (/cnt/tools/a/icon-font/) с адаптацией под светлую и тёмную темы оболочки и автономным резолвингом WASM/воркеров через import.meta.url / self.location.href.
+  - Оптимизирован /sw.js (v5): в PRECACHE_URLS оставлены только ядро оболочки и корневые точки входа разделов; ассеты конкретных инструментов автоматически кэшируются на лету при первом открытии.
+
+* [NEXT] Этап 5 (Раздел «Каталог» + «Статья/Карточка» с асайдами и шаблонами зон):
+  - Обкатать поведение боковых панелей на базе макета layout="page":
+    * Каталог (data-layout="page", data-aside="left"): вывод панели фильтров/разделов в <aside data-side="left"> на десктопе и сворачивание под кнопку button[name="toggle-aside"] в шапке на планшете/мобилке.
+    * Карточка/Статья (data-layout="page", data-aside="right"): вывод дерева категорий / соседей по иерархии / «Смотри также» в <aside data-side="right"> с автоматическим переносом вниз под <main> на малых экранах.
+  - Продумать декларативный рендер содержимого <aside> (через шаблоны/данные раздела в PHP SectionController и JS OfflineRouter), чтобы боковые панели одинаково рендерились и в SSR, и при оффлайн-навигации.
