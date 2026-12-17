@@ -1,0 +1,22 @@
+<div data-area="tools-index">
+	<h1>{{heading}}</h1>
+	<!--if:isset(lead)-->
+		<p class="tools-lead">{{lead}}</p>
+	<!--/if-->
+
+	<ul class="tools-list">
+		<!--loop:items-->
+			<li>
+				<a href="/tools/{{id}}/">
+					<span class="tools-item-title">{{title}}</span>
+					<!--if:isset(tag)-->
+						<span class="tools-item-tag">{{tag}}</span>
+					<!--/if-->
+					<!--if:isset(desc)-->
+						<span class="tools-item-desc">{{desc}}</span>
+					<!--/if-->
+				</a>
+			</li>
+		<!--/loop:items-->
+	</ul>
+</div>

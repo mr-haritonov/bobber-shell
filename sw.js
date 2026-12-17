@@ -3,8 +3,8 @@
 //(Сервис-воркер — личный прокси-сервер внутри браузера)
 
 // Имена «полок» в хранилище Cache API. Меняем цифру (v3 -> v4), когда хотим принудительно обновить кэш у всех.
-const CACHE_CORE = 'bobber-shell-core-v3'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки)
-const CACHE_DATA = 'bobber-shell-data-v3'; // Полка 2: динамический контент и страницы, которые юзер открывал
+const CACHE_CORE = 'bobber-shell-core-v5'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки)
+const CACHE_DATA = 'bobber-shell-data-v5'; // Полка 2: динамический контент и страницы, которые юзер открывал
 
 const NET_TIMEOUT_MS = 350; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
 let serverOfflineUntil = 0; // Метка времени (timestamp): до какой секунды не дёргать сервер, если он только что упал
@@ -39,6 +39,7 @@ const PRECACHE_URLS = [
     '/lib/bobber/shell/css/mobile.css',
     '/lib/bobber/shell/css/tablet.css',
     '/lib/bobber/shell/css/desktop.css',
+    '/cnt/nav.json',
     '/cnt/index/_.page.json',
     '/cnt/index/_.json',
     '/cnt/index/_.html',
@@ -50,8 +51,17 @@ const PRECACHE_URLS = [
     '/cnt/notFound/_.page.json',
     '/cnt/notFound/_.json',
     '/cnt/notFound/_.html',
-    '/cnt/notFound/_.css'
+    '/cnt/notFound/_.css',
+
+    '/cnt/tools/_.page.json',
+    '/cnt/tools/_.json',
+    '/cnt/tools/_.html',
+    '/cnt/tools/_.css',
+    '/cnt/tools/_item.page.json',
+    '/cnt/tools/_item.html'
+
 ];
+
 
 /**
  * Событие INSTALL — срабатывает один раз, когда браузер увидел новый sw.js.

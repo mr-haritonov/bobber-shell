@@ -1,0 +1,9 @@
+{
+	"layout": "page",
+	"aside": "none",
+	"width": "fluid",
+	"back": "/tools/",
+	"title": "Инструмент",
+	"tpl": "/cnt/tools/_item.html",
+	"styles": ["base"]
+}

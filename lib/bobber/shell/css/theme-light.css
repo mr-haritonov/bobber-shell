@@ -1,7 +1,9 @@
 :root {
-    color-scheme: light;
+    
+	
+	color-scheme: light;
 
-    --body-bg: #f1f5f9;
+    --main-bg: #ffffff;
     --body-color: #1e293b;
     --body-bg-s: #ffffff;
     --body-bg-t: #f8fafc;

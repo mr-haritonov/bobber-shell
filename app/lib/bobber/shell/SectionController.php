@@ -60,9 +60,7 @@ class SectionController{
 
 			$fallbackPassport = $this->cntDir . '/_.page.json';
 
-		} else
-
-		if( count( $segments ) === 1 ){
+		} else if( count( $segments ) === 1 ){
 
 			$itemId = preg_replace( '/[^a-zA-Z0-9_-]/', '', (string)$segments[0] );
 
@@ -84,24 +82,34 @@ class SectionController{
 
 		$passportData = is_file( PUBLIC_ROOT . $passportRel ) ? $this->readJson( PUBLIC_ROOT . $passportRel ) : [];
 		$this->page = array_merge( $this->defaultPageConfig(), $passportData );
+		if( isset( $this->data['title'] ) && is_string( $this->data['title'] ) && $this->data['title'] !== '' ){
+			$this->page['title'] = $this->data['title'];
+		}
+		if( isset( $this->data['_libs'] ) && is_array( $this->data['_libs'] ) ){
+			$this->page['libs'] = array_merge( $this->page['libs'], $this->data['_libs'] );
+		}
+		$this->page['_itemDir'] = ( count( $segments ) === 1 ) ? $this->cntDir . '/a/' . $itemId : '';
 		return true;
+
+
 	}
 
-	protected function defaultPageConfig(){ //++
+	protected function defaultPageConfig(){
 
 		$isNotFound = ( $this->section === SECTION_NOT_FOUND );
 
 		$title = $isNotFound ? '404 — Страница не найдена' : 'bobber-shell';
-		
 		$tpl = $this->cntDir . '/_.html';
 
 		return [
-			'layout' => 'landing',	// 'landing' | 'aside-left' | 'aside-right' | 'aside-both' -> Шаблон страницы, лендинг, с одной боковой панелью или с двумя боковыми панелями
-			'width' => 'boxed',		// boxed | fluid -> Фиксировать или нет максимальную ширину секции
-			'title' => $title,		// Заголовок страницы
-			'description' => '',	// Описание страницы
-			'tpl' => $tpl,			// Путь к шаблону страницы
-			'libs' => []			// Подключаемые библиотеки
+			'layout' => 'page',		// 'landing' | 'page'
+			'aside' => 'none',		// 'none' | 'left' | 'right' | 'both'
+			'width' => 'boxed',		// 'boxed' | 'fluid'
+			'back' => '',			// Кнопка назад, будет выведена в шапке страницы если тут будет адрес
+			'title' => $title,
+			'description' => '',
+			'tpl' => $tpl,
+			'libs' => []
 		];
 
 	}
@@ -111,9 +119,7 @@ class SectionController{
 		echo json_encode( [ 'ok' => false, 'error' => 'Unknown command: ' . $cmd ], JSON_UNESCAPED_UNICODE );
 	}
 
-	protected function beforeRender( &$data, &$page, $segments ){ //++
-	
-		
+	protected function beforeRender( &$data, &$page, $segments ){
 
 	}
 
@@ -125,7 +131,11 @@ class SectionController{
 		$logoPath = PUBLIC_ROOT . '/logo.svg';
 		$logoSvg = is_file( $logoPath ) ? file_get_contents( $logoPath ) : '';
 
+		$navPath = PUBLIC_ROOT . '/cnt/nav.json';
+		$navItems = is_file( $navPath ) ? $this->readJson( $navPath ) : [ [ 'href' => '/', 'title' => 'Главная' ] ];
+
 		$layout = $this->page['layout'];
+		$aside = isset( $this->page['aside'] ) ? $this->page['aside'] : 'none';
 		$width = $this->page['width'];
 		$title = $this->page['title'];
 		$cntDir = $this->cntDir;

@@ -1,0 +1,9 @@
+{
+	"layout": "page",
+	"aside": "none",
+	"width": "boxed",
+	"title": "Инструменты",
+	"description": "Автономные одностраничные утилиты проекта bobber-shell",
+	"tpl": "/cnt/tools/_.html",
+	"styles": ["base"]
+}

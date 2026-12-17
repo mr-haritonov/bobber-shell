@@ -32,7 +32,8 @@ html {
         }
     }
 
-    &[data-layout="aside-left"] > body > aside[data-side="left"] {
+    &[data-aside="left"] > body > aside[data-side="left"],
+    &[data-aside="both"] > body > aside[data-side="left"] {
         display: none;
         position: fixed;
         inset: 0;
@@ -44,8 +45,10 @@ html {
         }
     }
 
-    &[data-layout="aside-right"] > body > aside[data-side="right"] {
+    &[data-aside="right"] > body > aside[data-side="right"],
+    &[data-aside="both"] > body > aside[data-side="right"] {
         order: 2;
+        border-top: var(--border-style);
     }
 
 }

@@ -1,0 +1,80 @@
+@scope ([data-area="tools-index"]) {
+	h1 {
+		margin-bottom: 0.8rem;
+	}
+
+	.tools-lead {
+		color: var(--footer-color);
+		margin-top: 0;
+		margin-bottom: 2.4rem;
+	}
+
+	.tools-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1.2rem;
+
+		> li > a {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			gap: 0.4rem 1.2rem;
+			padding: 1.4rem 1.6rem;
+			border: var(--border-style);
+			border-radius: var(--control-border-radius);
+			background-color: var(--body-bg-s);
+			text-decoration: none;
+			transition: border-color 0.15s ease, background-color 0.15s ease;
+
+			&:hover {
+				border-color: var(--a-color);
+				text-decoration: none;
+			}
+		}
+	}
+
+	.tools-item-title {
+		font-weight: 500;
+		font-size: 1.7rem;
+		color: var(--h-color);
+	}
+
+	.tools-item-tag {
+		font-size: 1.2rem;
+		padding: 0.2rem 0.8rem;
+		border-radius: var(--control-border-radius);
+		border: var(--border-style);
+		color: var(--footer-color);
+		align-self: center;
+	}
+
+	.tools-item-desc {
+		grid-column: 1 / -1;
+		font-size: 1.4rem;
+		color: var(--body-color);
+	}
+}
+
+@scope ([data-area="tool-page"]) {
+	.tool-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.2rem;
+		padding-bottom: 1.2rem;
+		margin-bottom: 2rem;
+		border-bottom: var(--border-style);
+
+		h1 {
+			margin: 0;
+			font-size: var(--h2-font-size);
+		}
+	}
+
+	.tool-workspace {
+		min-height: 36rem;
+		position: relative;
+	}
+}

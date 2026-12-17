@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-layout="<?= htmlspecialchars( $layout ) ?>" data-width="<?= htmlspecialchars( $width ) ?>">
+<html lang="ru" data-layout="<?= htmlspecialchars( $layout ) ?>" data-aside="<?= htmlspecialchars( $aside ) ?>" data-width="<?= htmlspecialchars( $width ) ?>">
 	<head>
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,18 +16,12 @@
 		<!-- 1. Базовая геометрия, иконки и стили контента -->
 		<link rel="stylesheet" href="/lib/bobber/shell/css/base.css">
 		<link rel="stylesheet" href="/lib/bootstrap/bootstrap-icons.css">
-		
-		<!--
-		Чтобы при переходе между разделами на клиенте (index <-> notFound <-> любой раздел)
-		JS мог чисто заменить CSS-файлы предыдущего раздела на CSS нового, добавим атрибут data-section-sheet на те <link>,
-		которые подключают cnt/{section}/_.*.css
-		-->
-		
-		
-		
-		
 		<?php if( $cntPath && is_file( $cntPath . '/_.css' ) ): ?>
 			<link rel="stylesheet" href="<?= $cntDir ?>/_.css" data-section-sheet>
+		<?php endif; ?>
+
+		<?php if( !empty( $this->page['_itemDir'] ) && is_file( PUBLIC_ROOT . $this->page['_itemDir'] . '/_.css' ) ): ?>
+			<link rel="stylesheet" href="<?= $this->page['_itemDir'] ?>/_.css" data-section-sheet>
 		<?php endif; ?>
 
 		<!-- 2. Светлая и тёмная темы (оболочка + контент) -->
@@ -69,21 +63,39 @@
 
 		<!-- 4. Ранний модуль каркаса -->
 		<script type="module" src="/lib/bobber/shell/shell.js"></script>
+		
+		<?php if( !empty( $this->page['libs'] ) ): ?>
+			<?php foreach( $this->page['libs'] as $lib ): ?>
+				<?php
+					$src = is_array( $lib ) ? $lib['src'] : $lib;
+					$isModule = is_array( $lib ) && !empty( $lib['module'] );
+				?>
+				<script<?= $isModule ? ' type="module"' : '' ?> src="<?= htmlspecialchars( $src ) ?>" data-section-script></script>
+			<?php endforeach; ?>
+		<?php endif; ?>
+		
 	</head>
 	<body>
 
 		<header>
 			<div data-area="bar">
+
 				<div data-area="bar-left">
-					<?php if( $layout === 'aside-left' || $layout === 'aside-both' ): ?>
+					<?php if( $aside === 'left' || $aside === 'both' ): ?>
 						<button type="button" name="toggle-aside" class="btn btn-icon" data-side="left" title="Разделы / Фильтры">
 							<i class="bi bi-list"></i>
 						</button>
+					<?php endif; ?>
+					<?php if( !empty( $this->page['back'] ) ): ?>
+						<a href="<?= htmlspecialchars( $this->page['back'] ) ?>" name="nav-back" class="btn btn-icon" title="Назад">
+							<i class="bi bi-arrow-left"></i>
+						</a>
 					<?php endif; ?>
 					<a href="/" data-area="brand" title="На главную">
 						<?= $logoSvg ?>
 					</a>
 				</div>
+
 
 				<div data-area="bar-title">
 					<?= $layout === 'landing' ? 'bobber-shell' : htmlspecialchars( $title ) ?>
@@ -107,23 +119,25 @@
 
 			<nav data-area="nav">
 				<div data-area="nav-inner">
-					<a href="/">Главная</a>
+					<?php foreach( $navItems as $item ): ?>
+						<a href="<?= htmlspecialchars( $item['href'] ) ?>"><?= htmlspecialchars( $item['title'] ) ?></a>
+					<?php endforeach; ?>
 				</div>
 			</nav>
 		</header>
 
-		<?php if( $layout === 'aside-left' || $layout === 'aside-both' ): ?>
+		<?php if( $aside === 'left' || $aside === 'both' ): ?>
 			<aside data-side="left"></aside>
 		<?php endif; ?>
 
 		<main><?= $contentHtml ?></main>
 
-		<?php if( $layout === 'aside-right' || $layout === 'aside-both' ): ?>
+		<?php if( $aside === 'right' || $aside === 'both' ): ?>
 			<aside data-side="right"></aside>
 		<?php endif; ?>
 
 		<footer>
-			<span>Footer • Режим макета: <code><?= htmlspecialchars( $layout ) ?></code></span>
+			<span>Footer • Режим макета: <code><?= htmlspecialchars( $layout ) ?></code><?= $aside !== 'none' ? ' • aside: <code>' . htmlspecialchars( $aside ) . '</code>' : '' ?></span>
 		</footer>
 
 	</body>

@@ -1,12 +1,15 @@
-@media (min-width: 992px)  { :root { --container-width: 920px; } }
-@media (min-width: 1100px) { :root { --container-width: 960px; } }
+
+
+
+
+@media (min-width: 992px)  { :root { --container-width: 920px; --nav-width: 920px; } }
+@media (min-width: 1100px) { :root { --container-width: 960px; --nav-width: 960px; } }
 
 html[data-width="fluid"] {
-    --container-width: 100%;
+    --container-width: calc(100% - var(--gap2));
 }
 
 html {
-
     scrollbar-width: none;
     overflow-x: clip;
 
@@ -14,20 +17,16 @@ html {
         display: none;
     }
 
-
-	button[name="toggle-aside"] {
-		display: none;
-	}
-
+    button[name="toggle-aside"] {
+        display: none;
+    }
 
     > body {
-
         scrollbar-width: none;
 
         &::-webkit-scrollbar {
             display: none;
         }
-
 
         display: grid;
         grid-template-rows: auto 1fr auto;
@@ -41,14 +40,19 @@ html {
         > footer {
             grid-column: full-start / full-end;
             display: grid;
-            grid-template-columns: subgrid;
+            grid-template-columns:
+                [full-start] minmax(var(--gap), 1fr)
+                [nav-start] minmax(0, var(--nav-width))
+                [nav-end] minmax(var(--gap), 1fr)
+                [full-end];
 
             > * {
-                grid-column: content-start / content-end;
+                grid-column: nav-start / nav-end;
             }
         }
     }
 
+    /* Лендинг: секции на всю ширину с фоном, контент по направляющим */
     &[data-layout="landing"] > body > main {
         grid-column: full-start / full-end;
         display: grid;
@@ -65,7 +69,14 @@ html {
         }
     }
 
-    &[data-layout="aside-left"] > body {
+    /* Страница (Каталог / Статья): без асайдов */
+    &[data-layout="page"] > body > main {
+        grid-column: content-start / content-end;
+        padding: var(--main-padding);
+    }
+
+    /* Страница с левым асайдом (Каталог с фильтрами) */
+    &[data-layout="page"][data-aside="left"] > body {
         grid-template-columns:
             [full-start] minmax(var(--gap), 1fr)
             [content-start] var(--sidebar-width) minmax(0, calc(var(--container-width) - var(--sidebar-width)))
@@ -74,6 +85,7 @@ html {
 
         > aside[data-side="left"] {
             grid-column: content-start / span 1;
+            border-right: var(--border-style);
         }
 
         > main {
@@ -82,7 +94,8 @@ html {
         }
     }
 
-    &[data-layout="aside-right"] > body {
+    /* Страница с правым асайдом (Статья / Смотри также) */
+    &[data-layout="page"][data-aside="right"] > body {
         grid-template-columns:
             [full-start] minmax(var(--gap), 1fr)
             [content-start] minmax(0, calc(var(--container-width) - var(--sidebar-width))) var(--sidebar-width)
@@ -96,7 +109,31 @@ html {
 
         > aside[data-side="right"] {
             grid-column: span 1 / content-end;
+            border-left: var(--border-style);
         }
     }
 
+    /* Страница с двумя асайдами */
+    &[data-layout="page"][data-aside="both"] > body {
+        grid-template-columns:
+            [full-start] minmax(var(--gap), 1fr)
+            [content-start] var(--sidebar-width) minmax(0, calc(var(--container-width) - var(--sidebar-width) * 2)) var(--sidebar-width)
+            [content-end] minmax(var(--gap), 1fr)
+            [full-end];
+
+        > aside[data-side="left"] {
+            grid-column: content-start / span 1;
+            border-right: var(--border-style);
+        }
+
+        > main {
+            grid-column: span 1;
+            padding: var(--main-padding);
+        }
+
+        > aside[data-side="right"] {
+            grid-column: span 1 / content-end;
+            border-left: var(--border-style);
+        }
+    }
 }
