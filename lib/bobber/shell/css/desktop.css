@@ -1,12 +1,12 @@
-
-
-
-
 @media (min-width: 992px)  { :root { --container-width: 920px; --nav-width: 920px; } }
 @media (min-width: 1100px) { :root { --container-width: 960px; --nav-width: 960px; } }
 
 html[data-width="fluid"] {
-    --container-width: calc(100% - var(--gap2));
+    --container-width: 100%;
+
+    > body {
+        background-color: var(--main-bg);
+    }
 }
 
 html {

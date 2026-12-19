@@ -12,6 +12,10 @@ import {
 } from './clipboard.js';
 import { renderGrid, updateToolbar } from './ui-grid.js';
 
+const PRESET_FONTS = [
+  { file: 'bootstrap-icons-1.13.1.woff2', label: 'Bootstrap Icons 1.13.1' }
+];
+
 const state = {
   meta: { familyName: 'ProjectIcons', unitsPerEm: 1000, ascender: 850, descender: -150 },
   glyphs: [],
@@ -40,6 +44,38 @@ async function onFileSelect(file) {
   }
 }
 
+async function onPresetSelect(fileName) {
+  if (!fileName) return;
+  const preset = PRESET_FONTS.find(p => p.file === fileName);
+  showToast(`⏳ Загружаю ${preset ? preset.label : fileName}...`);
+  try {
+    const fontUrl = new URL(`../fonts/${fileName}`, import.meta.url);
+    const res = await fetch(fontUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob = await res.blob();
+    const file = new File([blob], fileName, { type: 'font/woff2' });
+    await onFileSelect(file);
+  } catch (err) {
+    console.error(err);
+    showToast('❌ Не удалось загрузить встроенный шрифт.');
+  }
+}
+
+function initPresetSelect() {
+  const select = document.getElementById('presetFontSelect');
+  if (!select) return;
+  PRESET_FONTS.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.file;
+    opt.textContent = item.label;
+    select.appendChild(opt);
+  });
+  select.addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (val) onPresetSelect(val);
+  });
+}
+
 function copySelected() {
   if (state.selectedIds.size === 0) return;
   const toCopy = state.glyphs.filter(g => state.selectedIds.has(g.id));
@@ -55,7 +91,6 @@ function pasteFromSharedClipboard() {
   if (!state.isFontLoaded) state.isFontLoaded = true;
   state.meta.familyName = document.getElementById('fontFamilyInput').value.trim() || 'ProjectIcons';
 
-  // Ищем совпадения в текущем шрифте по имени или по unicode (hex)
   const existingNames = new Map(state.glyphs.map(g => [g.name.toLowerCase(), g]));
   const existingCodes = new Map(state.glyphs.map(g => [g.unicode, g]));
 
@@ -69,7 +104,7 @@ function pasteFromSharedClipboard() {
     if (byName || byCode) {
       const reasons = [];
       if (byName) reasons.push(`имя "${byName.name}"`);
-      if (byCode) reasons.push(`код \\${byCode.unicode.toString(16).toUpperCase()}`);
+      if (byCode) reasons.push(`код \${byCode.unicode.toString(16).toUpperCase()}`);
       duplicates.push({ item: src, reason: reasons.join(' и ') });
     } else {
       uniqueItems.push(src);
@@ -165,6 +200,8 @@ async function downloadFont(format) {
 document.getElementById('fileInput').addEventListener('change', (e) => {
   onFileSelect(e.target.files.item(0));
   e.target.value = '';
+  const presetSelect = document.getElementById('presetFontSelect');
+  if (presetSelect) presetSelect.value = '';
 });
 
 document.getElementById('btnNewFont').addEventListener('click', () => {
@@ -173,6 +210,8 @@ document.getElementById('btnNewFont').addEventListener('click', () => {
   state.selectedIds.clear();
   state.isFontLoaded = true;
   document.getElementById('fontFamilyInput').value = 'ProjectIcons';
+  const presetSelect = document.getElementById('presetFontSelect');
+  if (presetSelect) presetSelect.value = '';
   renderGrid(state);
   updateToolbar(state);
   showToast('🆕 Создан пустой шрифт');
@@ -244,4 +283,5 @@ watchClipboardSync((clip) => {
   }
 });
 
+initPresetSelect();
 updateToolbar(state);

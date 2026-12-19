@@ -121,6 +121,7 @@
 		}
 	}
 
+	.preset-select,
 	.font-name-input,
 	.search-input {
 		background: var(--control-bg-color);
@@ -137,6 +138,7 @@
 		}
 	}
 
+	.preset-select { max-width: 22rem; cursor: pointer; }
 	.font-name-input { width: 17rem; }
 	.search-input { width: 25rem; }
 
@@ -150,16 +152,14 @@
 	}
 
 	.glyph-grid {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(11.4rem, 1fr));
+		align-items: start;
 		gap: 1.2rem;
 		min-height: 32rem;
 	}
 
 	.glyph-card {
-		width: 11.8rem;
-		flex-shrink: 0;
 		background: var(--body-bg-t);
 		border: var(--border-style);
 		border-radius: var(--control-border-radius);
@@ -225,7 +225,7 @@
 	}
 
 	.empty-state {
-		width: 100%;
+		grid-column: 1 / -1;
 		text-align: center;
 		padding: 6rem 2rem;
 		color: var(--footer-color);

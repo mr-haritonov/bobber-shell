@@ -91,7 +91,6 @@ class SectionController{
 		$this->page['_itemDir'] = ( count( $segments ) === 1 ) ? $this->cntDir . '/a/' . $itemId : '';
 		return true;
 
-
 	}
 
 	protected function defaultPageConfig(){
@@ -114,6 +113,33 @@ class SectionController{
 
 	}
 
+	protected function loadNav(){
+		$sectionNavFile = PUBLIC_ROOT . $this->cntDir . '/_nav.json';
+		if( is_file( $sectionNavFile ) ){
+			return $this->readJson( $sectionNavFile );
+		}
+
+		$builtNav = $this->buildSectionNav();
+		if( is_array( $builtNav ) && count( $builtNav ) > 0 ){
+			$dir = dirname( $sectionNavFile );
+			if( is_dir( $dir ) ){
+				file_put_contents( $sectionNavFile, json_encode( $builtNav, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT ) );
+			}
+			return $builtNav;
+		}
+
+		$rootNavFile = PUBLIC_ROOT . '/cnt/index/_nav.json';
+		if( is_file( $rootNavFile ) ){
+			return $this->readJson( $rootNavFile );
+		}
+
+		return [ [ 'href' => '/', 'title' => 'Главная' ] ];
+	}
+
+	protected function buildSectionNav(){
+		return [];
+	}
+
 	protected function handleAction( $cmd, $segments ){
 		header( 'Content-Type: application/json; charset=utf-8' );
 		echo json_encode( [ 'ok' => false, 'error' => 'Unknown command: ' . $cmd ], JSON_UNESCAPED_UNICODE );
@@ -131,8 +157,7 @@ class SectionController{
 		$logoPath = PUBLIC_ROOT . '/logo.svg';
 		$logoSvg = is_file( $logoPath ) ? file_get_contents( $logoPath ) : '';
 
-		$navPath = PUBLIC_ROOT . '/cnt/nav.json';
-		$navItems = is_file( $navPath ) ? $this->readJson( $navPath ) : [ [ 'href' => '/', 'title' => 'Главная' ] ];
+		$navItems = $this->loadNav();
 
 		$layout = $this->page['layout'];
 		$aside = isset( $this->page['aside'] ) ? $this->page['aside'] : 'none';
