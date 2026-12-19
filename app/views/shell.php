@@ -4,9 +4,14 @@
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title><?= htmlspecialchars( $title ) ?></title>
+
 		<?php if( !empty( $this->page['description'] ) ): ?>
 			<meta name="description" content="<?= htmlspecialchars( $this->page['description'] ) ?>">
 		<?php endif; ?>
+		<?php if( !empty( $cacheUrls ) ): ?>
+			<meta name="bobber-cache" content="<?= htmlspecialchars( json_encode( $cacheUrls, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) ?>">
+		<?php endif; ?>
+
 
 		<link rel="icon" href="/favicon.ico" sizes="32x32">
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml">

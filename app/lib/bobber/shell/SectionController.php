@@ -52,10 +52,12 @@ class SectionController{
 
 		$cntPath = PUBLIC_ROOT . $this->cntDir;
 		$dataFile = '';
+		$dataRel = '';
 		$fallbackPassport = '';
 
 		if( count( $segments ) === 0 ){
 
+			$dataRel = $this->cntDir . '/_.json';
 			$dataFile = $cntPath . '/_.json';
 
 			$fallbackPassport = $this->cntDir . '/_.page.json';
@@ -64,6 +66,7 @@ class SectionController{
 
 			$itemId = preg_replace( '/[^a-zA-Z0-9_-]/', '', (string)$segments[0] );
 
+			$dataRel = $this->cntDir . '/a/' . $itemId . '/_.json';
 			$dataFile = $cntPath . '/a/' . $itemId . '/_.json';
 
 			$fallbackPassport = $this->cntDir . '/_item.page.json';
@@ -88,6 +91,23 @@ class SectionController{
 		if( isset( $this->data['_libs'] ) && is_array( $this->data['_libs'] ) ){
 			$this->page['libs'] = array_merge( $this->page['libs'], $this->data['_libs'] );
 		}
+
+		// Собираем декларативный список ресурсов для оффлайн-кэша из паспорта и данных сущности
+		$itemCache = [];
+		if( isset( $this->data['_cache'] ) && is_array( $this->data['_cache'] ) ){
+			$itemCache = $this->data['_cache'];
+		} else if( isset( $this->data['cache'] ) && is_array( $this->data['cache'] ) ){
+			$itemCache = $this->data['cache'];
+		}
+
+		$baseCache = [
+			$dataRel,
+			$passportRel,
+			$this->cntDir . '/_nav.json',
+			$this->page['tpl']
+		];
+
+		$this->page['cache'] = array_values( array_unique( array_merge( $baseCache, $this->page['cache'], $itemCache ) ) );
 		$this->page['_itemDir'] = ( count( $segments ) === 1 ) ? $this->cntDir . '/a/' . $itemId : '';
 		return true;
 
@@ -108,7 +128,8 @@ class SectionController{
 			'title' => $title,
 			'description' => '',
 			'tpl' => $tpl,
-			'libs' => []
+			'libs' => [],
+			'cache' => []			// Декларативный список URL для фонового кэширования в Service Worker
 		];
 
 	}
@@ -166,6 +187,20 @@ class SectionController{
 		$cntDir = $this->cntDir;
 		$cntPath = is_dir( PUBLIC_ROOT . $cntDir ) ? PUBLIC_ROOT . $cntDir : '';
 
+		$cacheUrls = isset( $this->page['cache'] ) && is_array( $this->page['cache'] ) ? $this->page['cache'] : [];
+		if( !empty( $this->page['_itemDir'] ) && is_file( PUBLIC_ROOT . $this->page['_itemDir'] . '/_.css' ) ){
+			$cacheUrls[] = $this->page['_itemDir'] . '/_.css';
+		}
+		if( !empty( $this->page['libs'] ) ){
+			foreach( $this->page['libs'] as $lib ){
+				$src = is_array( $lib ) ? $lib['src'] : $lib;
+				if( is_string( $src ) && $src !== '' ){
+					$cacheUrls[] = $src;
+				}
+			}
+		}
+		$cacheUrls = array_values( array_unique( $cacheUrls ) );
+
 		$contentHtml = '';
 
 		if( !empty( $this->page['tpl'] ) && is_file( PUBLIC_ROOT . $this->page['tpl'] ) ){
@@ -178,6 +213,7 @@ class SectionController{
 
 		require APP_ROOT . '/views/shell.php';
 	}
+
 
 	protected function readJson( $filePath ){
 		$raw = file_get_contents( $filePath );

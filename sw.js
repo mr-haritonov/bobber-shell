@@ -2,9 +2,9 @@
 
 //(Сервис-воркер — личный прокси-сервер внутри браузера)
 
-// Имена «полок» в хранилище Cache API. Меняем цифру (v5 -> v6), когда хотим принудительно обновить кэш у всех.
-const CACHE_CORE = 'bobber-shell-core-v6'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки)
-const CACHE_DATA = 'bobber-shell-data-v6'; // Полка 2: динамический контент и страницы, которые юзер открывал
+// Имена «полок» в хранилище Cache API. Меняем цифру (v6 -> v7), когда хотим принудительно обновить кэш у всех.
+const CACHE_CORE = 'bobber-shell-core-v7'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки, главная, 404)
+const CACHE_DATA = 'bobber-shell-data-v7'; // Полка 2: декларативный кэш разделов/карточек и посещённые страницы
 
 const NET_TIMEOUT_MS = 350; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
 let serverOfflineUntil = 0; // Метка времени (timestamp): до какой секунды не дёргать сервер, если он только что упал
@@ -17,7 +17,9 @@ function isServerLikelyOffline() {
     return !self.navigator.onLine || Date.now() < serverOfflineUntil;
 }
 
-// Список файлов, которые кладовщик обязан скачать в «закрома» сразу при первой установке сайта
+// Список файлов, которые кладовщик обязан скачать в «закрома» сразу при первой установке сайта.
+// Сюда входит ТОЛЬКО ядро оболочки, главная страница и 404.
+// Контент и ассеты разделов/инструментов (например, /cnt/tools/...) кэшируются декларативно через поле "cache" в *.page.json / _.json.
 const PRECACHE_URLS = [
     '/',
     '/manifest.webmanifest',
@@ -51,14 +53,7 @@ const PRECACHE_URLS = [
     '/cnt/notFound/_.page.json',
     '/cnt/notFound/_.json',
     '/cnt/notFound/_.html',
-    '/cnt/notFound/_.css',
-    '/cnt/tools/_nav.json',
-    '/cnt/tools/_.page.json',
-    '/cnt/tools/_.json',
-    '/cnt/tools/_.html',
-    '/cnt/tools/_.css',
-    '/cnt/tools/_item.page.json',
-    '/cnt/tools/_item.html'
+    '/cnt/notFound/_.css'
 ];
 
 
@@ -88,6 +83,63 @@ self.addEventListener('activate', (event) => {
         )).then(() => self.clients.claim())
     );
 });
+/**
+ * Событие MESSAGE — приём команд от клиентской оболочки (BobberShell / OfflineRouter).
+ * Зачем: когда пользователь открывает раздел или карточку/инструмент, страница передаёт сюда
+ * декларативный список файлов (из поля "cache" в *.page.json или "_cache" в _.json),
+ * чтобы кладовщик тихо в фоне положил их в CACHE_DATA для будущей работы в оффлайне.
+ */
+self.addEventListener('message', (event) => {
+    const data = event.data;
+    if (!data || data.type !== 'CACHE_URLS' || !Array.isArray(data.urls)) return;
+
+    event.waitUntil(precacheDeclaredUrls(data.urls));
+});
+
+/**
+ * Фоново докачивает и складывает на полку CACHE_DATA список URL, объявленный страницей.
+ * Пропускает пустые строки, чужие домены, дубликаты и файлы, которые уже лежат в закромах.
+ */
+async function precacheDeclaredUrls(rawUrls) {
+    // Если браузер точно знает, что интернета нет — не тратим силы
+    if (!self.navigator.onLine) return;
+
+    const uniqueUrls = [];
+    const seen = new Set();
+
+    // Нормализуем пути и отсеиваем дубликаты и внешние ссылки
+    for (const item of rawUrls) {
+        if (typeof item !== 'string' || item === '') continue;
+        try {
+            const parsed = new URL(item, self.location.origin);
+            if (parsed.origin !== self.location.origin) continue;
+            const normalized = parsed.pathname + parsed.search;
+            if (!seen.has(normalized)) {
+                seen.add(normalized);
+                uniqueUrls.push(normalized);
+            }
+        } catch {
+            // Игнорируем некорректные URL
+        }
+    }
+
+    if (uniqueUrls.length === 0) return;
+
+    const cache = await caches.open(CACHE_DATA);
+
+    // Скачиваем только те файлы, которых ещё нет ни на одной полке кэша
+    await Promise.allSettled(
+        uniqueUrls.map(async (url) => {
+            const existing = await caches.match(url, { ignoreSearch: true });
+            if (existing) return;
+
+            const res = await fetch(url).catch(() => null);
+            if (res && res.ok) {
+                await cache.put(url, res);
+            }
+        })
+    );
+}
 
 /**
  * Событие FETCH — главный перехватчик. Через него проходит КАЖДЫЙ GET-запрос со страницы.
@@ -145,7 +197,12 @@ async function handleNavigate(req) {
         }
         return netRes;
     } catch {
-        const shell = await caches.match('/');
+        // Сначала проверяем, не лежит ли точный слепок этой страницы на полке CACHE_DATA
+        const cachedExact = await caches.match(req, { ignoreSearch: true });
+        if (cachedExact) return cachedExact;
+
+        // Если точного HTML нет — отдаём базовый каркас главной, а клиентский OfflineRouter сам отрисует нужный раздел
+        const shell = await caches.match('/', { ignoreSearch: true });
         if (!shell) return new Response('Offline', { status: 503 });
         const body = await shell.text();
         return new Response(body, {
@@ -160,9 +217,10 @@ async function handleNavigate(req) {
 
 /**
  * Тактика «Сначала закрома» (Cache First) — для скриптов, CSS, шрифтов и иконок.
+ * ignoreSearch: true позволяет находить файлы в кэше, даже если к URL добавлены параметры (?t=..., ?v=...).
  */
 async function cacheFirst(req) {
-    const cached = await caches.match(req);
+    const cached = await caches.match(req, { ignoreSearch: true });
     if (cached) return cached;
     try {
         const netRes = await fetchWithTimeout(req);
@@ -178,9 +236,10 @@ async function cacheFirst(req) {
 
 /**
  * Тактика «Отдай сразу из закромов, а в фоне обнови» (Stale-While-Revalidate) — для /cnt/*.
+ * ignoreSearch: true гарантирует попадание в кэш при наличии query-параметров.
  */
 async function staleWhileRevalidate(req) {
-    const cached = await caches.match(req);
+    const cached = await caches.match(req, { ignoreSearch: true });
 
     if (cached && isServerLikelyOffline()) {
         return cached;
