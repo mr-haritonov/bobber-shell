@@ -65,9 +65,11 @@ Bobber Shell — движок оболочки страницы (над `<main>`
 * CSS Grid на именованных линиях:
   - В `desktop.css` используется сетка `[full-start] ... [content-start] ... [content-end] ... [full-end]` + `subgrid` без лишних `.container`-обёрток. Потолок ширины в `boxed` — `960px`, в `data-width="fluid"` — `100%` (с выравниванием фона `body` под `--main-bg`).
 
-* Стратегия кэширования Service Worker (`/sw.js`):
-  - В `PRECACHE_URLS` (`CACHE_CORE`) фиксируется только железный минимум: каркас оболочки, шрифты, общие иконки, базовая главная (`cnt/index/`, включая `_nav.json`), 404 (`cnt/notFound/`) и только корневые паспорта/оглавления публичных разделов (например `cnt/tools/_.json` + `_nav.json` + `_item.page.json`).
-  - Частные файлы конкретных инструментов, статей и карточек (`cnt/{section}/a/{id}/*`) в `PRECACHE_URLS` не вписываются: `sw.js` автоматически кэширует их в `CACHE_DATA` на лету при первом открытии по тактике `staleWhileRevalidate` / `cacheFirst` (кэшируются только ответы `res.ok`).
+* Стратегия кэширования Service Worker (`/sw.js`, `v7`) и декларативный оффлайн-кэш:
+  - В `PRECACHE_URLS` (`CACHE_CORE`) фиксируется только железный минимум: каркас оболочки, ядро `/lib/bobber/bobber.js`, шрифты, общие иконки, базовая главная (`cnt/index/`) и 404 (`cnt/notFound/`).
+  - Декларативный кэш страниц/разделов: паспорта (`*.page.json`) и данные сущностей (`_.json`) могут объявлять массив `"cache"` / `"_cache"` (а `libs` / `_libs` и персональный `a/{id}/_.css` подхватываются автоматически). В Cold Start SSR `SectionController` отдаёт итоговый список в `<meta name="bobber-cache">`, а в Warm Navigation `OfflineRouter` передаёт его в `sw.js` через `postMessage({ type: 'CACHE_URLS', urls })`.
+  - Автосбор динамических зависимостей: метод `bobber.shell.cacheLoadedResources()` (`OfflineRouter.cacheLoadedResources()`) через `performance.getEntriesByType('resource')` собирает все реально загруженные страницей локальные ES-модули, воркеры, WASM и шрифты (включая вызов после рендера в `IconFont Studio`) и фиксирует их в `CACHE_DATA`. Поиск в кэше выполняется с `{ ignoreSearch: true }`.
+
 
 
 ## 3. Структура проекта (Дерево файлов)
@@ -83,7 +85,7 @@ bobber-shell/
 ├── apple-touch-icon.png                 # Иконка для iOS/iPadOS (180x180)
 ├── icon-192.png                         # PWA-иконка (192x192)
 ├── icon-512.png                         # PWA maskable иконка (512x512)
-├── sw.js                                # Service Worker (v6): Cache First для ядра, SWR + backoff для cnt/*, автокэш инструментов
+├── sw.js                                # Service Worker (v7): Cache First для ядра, SWR + backoff для cnt/*, postMessage CACHE_URLS и ignoreSearch
 ├── app/                                 # Серверный бэкенд (закрыт от веба через app/.htaccess: Require all denied)
 │   ├── .htaccess                        # Запрет прямого HTTP-доступа к серверному коду
 │   ├── views/
@@ -141,8 +143,9 @@ bobber-shell/
 │       │       ├── tablet.css           # Адаптивная сетка 501px — 900px
 │       │       └── desktop.css          # Десктопная сетка >= 901px ([full-start]..[content-start]..[full-end])
 │       └── utils/
-│           ├── mediaEvents.js           # Отслеживание брейкпоинтов экрана (mobile / tablet / desktop)
-│           └── template.js              # Изоморфный клиентский шаблонизатор (зеркало Template.php)
+│       │   ├── mediaEvents.js           # Отслеживание брейкпоинтов экрана (mobile / tablet / desktop)
+│       │   └── template.js              # Изоморфный клиентский шаблонизатор (зеркало Template.php)
+│       ├── bobber.js                    # Ядро фреймворка Bobber (controls, modifiers, strategies, shell.register / cacheLoadedResources)
 ├── stc/								 # Системная статика движка (общие иконки навигации, SVG/медиа)
 │   └── i/
 

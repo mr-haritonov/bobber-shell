@@ -32,7 +32,11 @@ const PRECACHE_URLS = [
     '/fonts/inter-regular.woff2',
     '/fonts/b-icons.woff2',
     '/lib/bootstrap/bootstrap-icons.css',
-    '/lib/bobber/shell/shell.js',
+    
+	
+	'/lib/bobber/bobber.js',
+
+	'/lib/bobber/shell/shell.js',
     '/lib/bobber/utils/template.js',
     '/lib/bobber/utils/mediaEvents.js',
     '/lib/bobber/shell/css/base.css',
@@ -41,6 +45,7 @@ const PRECACHE_URLS = [
     '/lib/bobber/shell/css/mobile.css',
     '/lib/bobber/shell/css/tablet.css',
     '/lib/bobber/shell/css/desktop.css',
+
     '/cnt/index/_nav.json',
     '/cnt/index/_.page.json',
     '/cnt/index/_.json',
@@ -99,6 +104,7 @@ self.addEventListener('message', (event) => {
 /**
  * Фоново докачивает и складывает на полку CACHE_DATA список URL, объявленный страницей.
  * Пропускает пустые строки, чужие домены, дубликаты и файлы, которые уже лежат в закромах.
+ * Использует mode: 'cors' и credentials: 'same-origin', чтобы кэш 1-в-1 совпадал с ES-модулями (<script type="module">).
  */
 async function precacheDeclaredUrls(rawUrls) {
     // Если браузер точно знает, что интернета нет — не тратим силы
@@ -130,12 +136,13 @@ async function precacheDeclaredUrls(rawUrls) {
     // Скачиваем только те файлы, которых ещё нет ни на одной полке кэша
     await Promise.allSettled(
         uniqueUrls.map(async (url) => {
-            const existing = await caches.match(url, { ignoreSearch: true });
+            const req = new Request(url, { mode: 'cors', credentials: 'same-origin' });
+            const existing = await caches.match(req, { ignoreSearch: true });
             if (existing) return;
 
-            const res = await fetch(url).catch(() => null);
+            const res = await fetch(req).catch(() => null);
             if (res && res.ok) {
-                await cache.put(url, res);
+                await cache.put(req, res);
             }
         })
     );

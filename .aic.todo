@@ -30,6 +30,11 @@
 // «В работе / Следующий шаг»
 ## ЗАДАЧА: Этап 5 — Архитектурная доработка от автора и разделы «Каталог» / «Статья» с асайдами
 
+
+* [ ] Пофиксить открытие верхнего меню навигации (`button[name="toggle-nav"]` / `[data-area="nav"]` в `lib/bobber/shell/shell.js` и `lib/bobber/bobber.js`) — проверить консоль и обработчики после подключения `bobber.js`.
+
+
+
 * [ ] Разобрать и внедрить вторую запланированную идею автора (старт следующей сессии).
 * [ ] Обкатать поведение боковых панелей на базе макета $$layout="page"$$ :
 * Каталог ($$data-layout="page"$$ , $$data-aside="left"$$ ): вывод панели фильтров/разделов в $$<aside data-side="left">$$ на десктопе и сворачивание под кнопку $$button[name="toggle-aside"]$$ в шапке на планшете/мобилке.
@@ -38,6 +43,13 @@
 
 ///////////////////////////////////////////////////////////////////////////////
 // «Лог внедрений (Последние фиксы)»
+
+## Этап 4.6 — Декларативный оффлайн-кэш страниц, автосбор модулей и интеграция bobber.shell
+
+* Переведён `sw.js` на `v7`: `PRECACHE_URLS` очищен до базового ядра, главной и 404; добавлен приём `postMessage({ type: 'CACHE_URLS' })` с загрузкой через `Request(..., { mode: 'cors', credentials: 'same-origin' })` и поиск в кэше с `{ ignoreSearch: true }`.
+* Реализована сквозная передача декларативного списка кэша (`"cache"` / `"_cache"`, `libs`, `_.css`, шаблон и `_nav.json`): в PHP через `SectionController.php` + `<meta name="bobber-cache">` в `shell.php`, на клиенте через `OfflineRouter.sendCacheUrls()` и подписку на `controllerchange`.
+* В `OfflineRouter` и ядро `lib/bobber/bobber.js` добавлен фасад `bobber.shell.cacheLoadedResources()` на базе `performance.getEntriesByType('resource')` (вызывается при старте, навигации и после рендера в `cnt/tools/a/icon-font/js/app.js`), что обеспечило 100% работу `IconFont Studio` (включая ES-подмодули, шрифты и WASM) в жёстком режиме Offline.
+
 ## Этап 4.5 — Полировка IconFont Studio, fluid-фона и контекстного меню разделов _nav.json
 
 * Сетка карточек в IconFont Studio ($$cnt/tools/a/icon-font/_.css$$ ) переведена на $$repeat(auto-fill, minmax(11.4rem, 1fr))$$ без жёсткой ширины; добавлен селект встроенных шрифтов ($$PRESET_FONTS$$ в $$app.js$$ из $$cnt/tools/a/icon-font/fonts/$$ ).

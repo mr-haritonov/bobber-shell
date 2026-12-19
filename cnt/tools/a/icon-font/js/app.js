@@ -12,6 +12,8 @@ import {
 } from './clipboard.js';
 import { renderGrid, updateToolbar } from './ui-grid.js';
 
+import bobber from '/lib/bobber/bobber.js';
+
 const PRESET_FONTS = [
   { file: 'bootstrap-icons-1.13.1.woff2', label: 'Bootstrap Icons 1.13.1' }
 ];
@@ -37,12 +39,14 @@ async function onFileSelect(file) {
     document.getElementById('fontFamilyInput').value = state.meta.familyName || 'ProjectIcons';
     renderGrid(state);
     updateToolbar(state);
+    bobber.shell.cacheLoadedResources();
     showToast(`✅ Открыто: ${parsed.glyphs.length} иконок (${file.name})`);
   } catch (err) {
     console.error(err);
     showToast('❌ Ошибка разбора шрифта. Проверь консоль (F12).');
   }
 }
+
 
 async function onPresetSelect(fileName) {
   if (!fileName) return;
@@ -285,3 +289,7 @@ watchClipboardSync((clip) => {
 
 initPresetSelect();
 updateToolbar(state);
+bobber.shell.cacheLoadedResources();
+
+
+
