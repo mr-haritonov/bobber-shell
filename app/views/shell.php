@@ -93,7 +93,7 @@
 					<?php endif; ?>
 					<?php if( !empty( $this->page['back'] ) ): ?>
 						<a href="<?= htmlspecialchars( $this->page['back'] ) ?>" name="nav-back" class="btn btn-icon" title="Назад">
-							<i class="bi bi-arrow-left"></i>
+							<i class="bi bi-chevron-left"></i>
 						</a>
 					<?php endif; ?>
 					<a href="/" data-area="brand" title="На главную">

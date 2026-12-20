@@ -58,10 +58,10 @@
 .bi-fonts::before { content: "\F3DA"; }
 .bi-upper::before { content: "\F68A"; }
 .bi-lower::before { content: "\F2A5"; }
-.bi-chevront::before { content: "\F286"; }
-.bi-chevrond::before { content: "\F282"; }
-.bi-chevronr::before { content: "\F285"; }
-.bi-chevronl::before { content: "\F284"; }
+.bi-chevron-up::before { content: "\F286"; }
+.bi-chevron-down::before { content: "\F282"; }
+.bi-chevron-right::before { content: "\F285"; }
+.bi-chevron-left::before { content: "\F284"; }
 .bi-calc::before { content: "\F1E0"; }
 .bi-box-circles::before { content: "\F1B5"; }
 
@@ -124,4 +124,3 @@
 
 .bi-keyboard::before{ content: "\F451"; }
 .bi-three-dots-vertical::before{ content: "\F5D3"; }
-
