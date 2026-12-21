@@ -6,7 +6,8 @@
 const CACHE_CORE = 'bobber-shell-core-v7'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки, главная, 404)
 const CACHE_DATA = 'bobber-shell-data-v7'; // Полка 2: декларативный кэш разделов/карточек и посещённые страницы
 
-const NET_TIMEOUT_MS = 350; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
+//const NET_TIMEOUT_MS = 350; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
+const NET_TIMEOUT_MS = 2500; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
 let serverOfflineUntil = 0; // Метка времени (timestamp): до какой секунды не дёргать сервер, если он только что упал
 
 /**
@@ -136,16 +137,17 @@ async function precacheDeclaredUrls(rawUrls) {
     // Скачиваем только те файлы, которых ещё нет ни на одной полке кэша
     await Promise.allSettled(
         uniqueUrls.map(async (url) => {
-            const req = new Request(url, { mode: 'cors', credentials: 'same-origin' });
-            const existing = await caches.match(req, { ignoreSearch: true });
+            const existing = await caches.match(url, { ignoreSearch: true });
             if (existing) return;
 
+            const req = new Request(url, { mode: 'cors', credentials: 'same-origin' });
             const res = await fetch(req).catch(() => null);
             if (res && res.ok) {
-                await cache.put(req, res);
+                await cache.put(url, res);
             }
         })
     );
+
 }
 
 /**
