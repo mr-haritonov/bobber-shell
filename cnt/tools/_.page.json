@@ -4,10 +4,10 @@
 	"width": "boxed",
 	"title": "Инструменты",
 	"tpl": "/cnt/tools/_.html",
+	"opts": "/cnt/tools/_.json",
 	"styles": [ "base" ],
 	"cache": [
 		"/cnt/tools/_.css",
-		"/cnt/tools/_item.page.json",
-		"/cnt/tools/_item.html"
+		"/cnt/tools/_item.page.json"
 	]
 }

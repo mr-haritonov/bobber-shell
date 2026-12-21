@@ -4,6 +4,7 @@
 	"title": "404 — Страница не найдена",
 	"description": "Запрошенная страница не найдена или была перемещена",
 	"tpl": "/cnt/notFound/_.html",
-	"styles": ["base"],
+	"opts": "/cnt/notFound/_.json",
+	"styles": [ "base" ],
 	"libs": []
 }

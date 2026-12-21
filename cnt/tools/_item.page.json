@@ -3,10 +3,8 @@
 	"aside": "none",
 	"width": "fluid",
 	"back": "/tools/",
-	"tpl": "/cnt/tools/_item.html",
 	"styles": [ "base" ],
 	"cache": [
-		"/cnt/tools/_.css",
-		"/cnt/tools/_item.html"
+		"/cnt/tools/_.css"
 	]
 }

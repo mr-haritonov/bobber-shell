@@ -5,7 +5,7 @@ class SectionController{
 	protected $section;
 	protected $cntDir;
 	protected $page = [];
-	protected $data = [];
+	protected $opts = [];
 
 	public function __construct( $section ){
 		$this->section = $section;
@@ -28,7 +28,7 @@ class SectionController{
 
 				$this->page = $this->defaultPageConfig();
 
-				$this->beforeRender( $this->data, $this->page, $segments );
+				$this->beforeRender( $this->opts, $this->page, $segments );
 
 				$this->renderShell();
 
@@ -40,7 +40,7 @@ class SectionController{
 
 		}
 
-		$this->beforeRender( $this->data, $this->page, $segments );
+		$this->beforeRender( $this->opts, $this->page, $segments );
 
 		$this->renderShell();
 
@@ -50,66 +50,145 @@ class SectionController{
 
 	protected function loadContent( $segments ){
 
-		$cntPath = PUBLIC_ROOT . $this->cntDir;
-		$dataFile = '';
-		$dataRel = '';
-		$fallbackPassport = '';
+		$passportRel = '';
+		$itemDir = '';
 
 		if( count( $segments ) === 0 ){
 
-			$dataRel = $this->cntDir . '/_.json';
-			$dataFile = $cntPath . '/_.json';
-
-			$fallbackPassport = $this->cntDir . '/_.page.json';
+			$passportRel = $this->cntDir . '/_.page.json';
 
 		} else if( count( $segments ) === 1 ){
 
 			$itemId = preg_replace( '/[^a-zA-Z0-9_-]/', '', (string)$segments[0] );
 
-			$dataRel = $this->cntDir . '/a/' . $itemId . '/_.json';
-			$dataFile = $cntPath . '/a/' . $itemId . '/_.json';
+			$itemDir = $this->cntDir . '/a/' . $itemId;
 
-			$fallbackPassport = $this->cntDir . '/_item.page.json';
+			$passportRel = $itemDir . '/_.page.json';
 
 		}
 
-		if( $dataFile === '' || !is_file( $dataFile ) ){
+		if( $passportRel === '' || !is_file( PUBLIC_ROOT . $passportRel ) ){
 			return false;
 		}
 
-		$this->data = $this->readJson( $dataFile );
-		$passportRel = $fallbackPassport;
-		if( isset( $this->data['_page'] ) && is_string( $this->data['_page'] ) && $this->data['_page'] !== '' ){
-			$passportRel = $this->data['_page'] . '.page.json';
+		$visited = [];
+		$passportChain = [];
+		$resolvedPassport = $this->resolvePage( $passportRel, $visited, $passportChain );
+
+		$this->page = array_merge( $this->defaultPageConfig(), $resolvedPassport );
+		$this->page['_itemDir'] = $itemDir;
+
+		$this->opts = [];
+
+		if( isset( $this->page['opts'] ) && is_string( $this->page['opts'] ) && $this->page['opts'] !== '' ){
+
+			$optsFile = PUBLIC_ROOT . $this->page['opts'];
+
+			if( is_file( $optsFile ) ){
+				$this->opts = $this->readJson( $optsFile );
+			}
+
 		}
 
-		$passportData = is_file( PUBLIC_ROOT . $passportRel ) ? $this->readJson( PUBLIC_ROOT . $passportRel ) : [];
-		$this->page = array_merge( $this->defaultPageConfig(), $passportData );
-		if( isset( $this->data['title'] ) && is_string( $this->data['title'] ) && $this->data['title'] !== '' ){
-			$this->page['title'] = $this->data['title'];
-		}
-		if( isset( $this->data['_libs'] ) && is_array( $this->data['_libs'] ) ){
-			$this->page['libs'] = array_merge( $this->page['libs'], $this->data['_libs'] );
-		}
+		$baseCache = array_merge(
+			$passportChain,
+			[
+				$this->cntDir . '/_nav.json',
+				$this->page['tpl']
+			]
+		);
 
-		// Собираем декларативный список ресурсов для оффлайн-кэша из паспорта и данных сущности
-		$itemCache = [];
-		if( isset( $this->data['_cache'] ) && is_array( $this->data['_cache'] ) ){
-			$itemCache = $this->data['_cache'];
-		} else if( isset( $this->data['cache'] ) && is_array( $this->data['cache'] ) ){
-			$itemCache = $this->data['cache'];
+		if( !empty( $this->page['opts'] ) ){
+			$baseCache[] = $this->page['opts'];
 		}
 
-		$baseCache = [
-			$dataRel,
-			$passportRel,
-			$this->cntDir . '/_nav.json',
-			$this->page['tpl']
-		];
+		$this->page['cache'] = array_values( array_unique( array_merge( $baseCache, $this->page['cache'] ) ) );
 
-		$this->page['cache'] = array_values( array_unique( array_merge( $baseCache, $this->page['cache'], $itemCache ) ) );
-		$this->page['_itemDir'] = ( count( $segments ) === 1 ) ? $this->cntDir . '/a/' . $itemId : '';
 		return true;
+
+	}
+
+	protected function resolvePage( $passportRel, &$visited = [], &$chain = [] ){
+
+		if( !is_string( $passportRel ) || $passportRel === '' ){
+			return [];
+		}
+
+		if( isset( $visited[ $passportRel ] ) ){
+			return [];
+		}
+
+		$filePath = PUBLIC_ROOT . $passportRel;
+
+		if( !is_file( $filePath ) ){
+			return [];
+		}
+
+		$visited[ $passportRel ] = true;
+		$chain[] = $passportRel;
+
+		$raw = $this->readJson( $filePath );
+		$result = [];
+
+		foreach( $raw as $key => $val ){
+
+			if( $key === '...' && is_string( $val ) && $val !== '' ){
+
+				$parent = $this->resolvePage( $val, $visited, $chain );
+
+				foreach( $parent as $pKey => $pVal ){
+
+					if( isset( $result[ $pKey ] ) && is_array( $result[ $pKey ] ) && is_array( $pVal ) ){
+						$result[ $pKey ] = $this->mergeSpreadArray( $pVal, $result[ $pKey ] );
+					} else {
+						$result[ $pKey ] = $pVal;
+					}
+
+				}
+
+			} else if( isset( $result[ $key ] ) && is_array( $result[ $key ] ) && is_array( $val ) ){
+
+				$result[ $key ] = $this->mergeSpreadArray( $result[ $key ], $val );
+
+			} else {
+
+				$result[ $key ] = $val;
+
+			}
+
+		}
+
+		return $result;
+
+	}
+
+	protected function mergeSpreadArray( $parentArr, $childArr ){
+
+		$spreadIndex = array_search( '...', $childArr, true );
+
+		if( $spreadIndex === false ){
+			return $childArr;
+		}
+
+		$merged = [];
+
+		foreach( $childArr as $idx => $item ){
+
+			if( $idx === $spreadIndex ){
+
+				foreach( $parentArr as $pItem ){
+					$merged[] = $pItem;
+				}
+
+			} else {
+
+				$merged[] = $item;
+
+			}
+
+		}
+
+		return $merged;
 
 	}
 
@@ -128,6 +207,7 @@ class SectionController{
 			'title' => $title,
 			'description' => '',
 			'tpl' => $tpl,
+			'opts' => '',			// Путь к JSON с состоянием страницы (opts)
 			'libs' => [],
 			'cache' => []			// Декларативный список URL для фонового кэширования в Service Worker
 		];
@@ -166,7 +246,7 @@ class SectionController{
 		echo json_encode( [ 'ok' => false, 'error' => 'Unknown command: ' . $cmd ], JSON_UNESCAPED_UNICODE );
 	}
 
-	protected function beforeRender( &$data, &$page, $segments ){
+	protected function beforeRender( &$opts, &$page, $segments ){
 
 	}
 
@@ -207,7 +287,7 @@ class SectionController{
 
 			$tplSource = file_get_contents( PUBLIC_ROOT . $this->page['tpl'] );
 
-			$contentHtml = \Bobber\Shell\Template::render( $tplSource, $this->data );
+			$contentHtml = \Bobber\Shell\Template::render( $tplSource, $this->opts );
 
 		}
 
@@ -222,3 +302,22 @@ class SectionController{
 	}
 
 }
+
+/* Описание, Примеры, Examples
+
+	SectionController — базовый контроллер раздела в Bobber Shell (PHP 5.6).
+
+	Точка входа любого маршрута — паспорт страницы (_.page.json):
+	- /cnt/{section}/_.page.json        для корня раздела
+	- /cnt/{section}/a/{id}/_.page.json для вложенного элемента
+
+	Наследование паспортов и массивов через оператор "...":
+	{
+		"...": "/cnt/tools/_item.page.json",
+		"title": "IconFont Studio",
+		"tpl": "/cnt/tools/a/icon-font/_.html",
+		"opts": "/cnt/tools/a/icon-font/_.json",
+		"libs": [ "...", "/cnt/tools/a/icon-font/js/app.js" ]
+	}
+
+*/

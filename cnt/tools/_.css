@@ -56,25 +56,3 @@
 		color: var(--body-color);
 	}
 }
-
-@scope ([data-area="tool-page"]) {
-	.tool-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1.2rem;
-		padding-bottom: 1.2rem;
-		margin-bottom: 2rem;
-		border-bottom: var(--border-style);
-
-		h1 {
-			margin: 0;
-			font-size: var(--h2-font-size);
-		}
-	}
-
-	.tool-workspace {
-		min-height: 36rem;
-		position: relative;
-	}
-}

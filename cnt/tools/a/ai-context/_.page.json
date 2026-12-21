@@ -1,0 +1,6 @@
+{
+	"...": "/cnt/tools/_item.page.json",
+	"title": "Сборщик контекста для ИИ (.aic)",
+	"description": "Подготовка структуры файлов и манифестов проекта в компактный промпт.",
+	"tpl": "/cnt/tools/a/ai-context/_.html"
+}

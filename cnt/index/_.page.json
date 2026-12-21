@@ -4,6 +4,13 @@
 	"title": "bobber-shell",
 	"description": "Гибридная оболочка и инструменты разработки для автономных веб-приложений",
 	"tpl": "/cnt/index/_.html",
-	"styles": ["base", "theme-light", "theme-dark", "mobile", "tablet"],
+	"opts": "/cnt/index/_.json",
+	"styles": [
+		"base",
+		"theme-light",
+		"theme-dark",
+		"mobile",
+		"tablet"
+	],
 	"libs": []
 }

@@ -1,0 +1,47 @@
+<div data-area="iconfont-studio">
+	<div class="ifs-top">
+		<div class="ifs-brand">
+			<span>⚡ IconFont Studio</span>
+			<span class="ifs-badge">WOFF2 Local</span>
+		</div>
+		<div class="ifs-toolbar">
+			<div id="clipboardStatus" class="clipboard-pill"><span>📋 Буфер пуст</span></div>
+			<button id="btnCopy" disabled title="Ctrl+C">📋 Копировать</button>
+			<button id="btnPaste" class="primary" disabled title="Ctrl+V">📥 Вставить</button>
+			<button id="btnDeleteSelected" class="danger" disabled title="Delete">🗑️ Удалить</button>
+			<div class="ifs-divider"></div>
+			<button id="btnShowCss" disabled>🎨 CSS</button>
+			<button id="btnDownloadWoff2" class="success" disabled>💾 Скачать .woff2</button>
+			<button id="btnDownloadOtf" disabled title="Скачать без сжатия">💾 .otf</button>
+		</div>
+		<div class="ifs-controls">
+			<label class="file-btn primary">📂 Открыть шрифт (.woff2 / .ttf / .otf)<input type="file" id="fileInput" accept=".woff2,.woff,.ttf,.otf" /></label>
+			<select id="presetFontSelect" class="preset-select" title="Выбрать встроенный шрифт">
+				<option value="">📦 Встроенный шрифт...</option>
+			</select>
+			<button id="btnNewFont">🆕 Новый пустой шрифт</button>
+			<input type="text" id="fontFamilyInput" class="font-name-input" value="ProjectIcons" title="Имя семейства шрифта" />
+			<span id="glyphCount" class="count-badge">0 иконок</span>
+			<input type="text" id="searchInput" class="search-input" placeholder="Поиск по имени или hex..." />
+			<button id="btnSortName">Сортировать А–Я</button>
+			<button id="btnSelectAll">Выделить всё</button>
+			<button id="btnClearSelection">Снять выделение</button>
+		</div>
+	</div>
+	<div id="glyphGrid" class="glyph-grid">
+		<div class="empty-state">Открой файл с диска, выбери <strong>встроенный шрифт</strong> из списка или нажми <strong>«🆕 Новый пустой шрифт»</strong>.<br><br>💡 <em>Чтобы перенести иконки из другого файла: открой этот же сайт во второй вкладке, выдели нужные иконки и нажми <strong>Ctrl+C</strong>, затем вернись сюда и нажми <strong>Ctrl+V</strong>.</em></div>
+	</div>
+	<div id="cssModal" class="modal-backdrop">
+		<div class="modal">
+			<div class="modal-header">
+				<strong>Готовый CSS для твоего шрифта</strong>
+				<button id="btnCloseCss">✕</button>
+			</div>
+			<textarea id="cssOutput" readonly></textarea>
+			<div class="modal-footer">
+				<button id="btnCopyCss" class="primary">Скопировать CSS</button>
+			</div>
+		</div>
+	</div>
+	<div id="toast"></div>
+</div>
