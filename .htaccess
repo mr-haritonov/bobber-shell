@@ -19,6 +19,8 @@ RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
 AddType text/javascript .mjs
 AddType application/wasm .wasm
 AddType text/javascript .jsbg
+AddType application/json .page
+
 
 # Запрет просмотра каталогов
 Options -Indexes

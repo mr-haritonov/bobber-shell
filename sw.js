@@ -24,7 +24,8 @@ function isServerLikelyOffline() {
 // Сюда входит ТОЛЬКО ядро оболочки, главная страница и 404.
 // Контент и ассеты разделов/инструментов (например, /cnt/tools/...) кэшируются декларативно через поле "cache" в *.page.json / _.json.
 const PRECACHE_URLS = [
-    '/',
+    
+	'/',
     '/manifest.webmanifest',
     '/logo.svg',
     '/favicon.ico',
@@ -34,12 +35,14 @@ const PRECACHE_URLS = [
     '/icon-512.png',
     '/fonts/inter-regular.woff2',
     '/fonts/b-icons.woff2',
-    '/lib/bootstrap/bootstrap-icons.css',
-    
+	'/lib/bootstrap/bootstrap-icons.css',
 	
 	'/lib/bobber/bobber.js',
 
 	'/lib/bobber/shell/shell.js',
+	'/lib/bobber/shell/theme.js',
+	'/lib/bobber/shell/router.js',
+	
     '/lib/bobber/utils/template.js',
     '/lib/bobber/utils/mediaEvents.js',
     '/lib/bobber/shell/css/base.css',
@@ -58,6 +61,7 @@ const PRECACHE_URLS = [
     '/cnt/index/_.theme-dark.css',
     '/cnt/index/_.mobile.css',
     '/cnt/index/_.tablet.css',
+
     '/cnt/notFound/_.page.json',
     '/cnt/notFound/_.json',
     '/cnt/notFound/_.html',

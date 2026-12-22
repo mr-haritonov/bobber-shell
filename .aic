@@ -134,7 +134,9 @@ bobber-shell/
 │   │   └── bootstrap-icons.css          # Иконочный шрифт B-icons
 │   └── bobber/
 │       ├── shell/
-│       │   ├── shell.js                 # Клиентский дирижёр: OfflineRouter, ThemeManager, BobberShell
+│       │   ├── shell.js                 # Клиентский дирижёр оболочки: BobberShell (инициализация, события, SW)
+│       │   ├── router.js                # Клиентский SPA/Offline-роутер: OfflineRouter (паспорта _.page.json, ViewTransition)
+│       │   ├── theme.js                 # Управление светлой и тёмной темой: ThemeManager (ViewTransition)
 │       │   └── css/
 │       │       ├── base.css             # Базовая типографика, переменные, reset, .btn и @scope([data-area=skeleton])
 │       │       ├── theme-light.css      # Токены светлой темы оболочки
