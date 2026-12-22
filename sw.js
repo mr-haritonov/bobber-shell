@@ -1,6 +1,6 @@
 // '/sw.js'
 
-//(Сервис-воркер — личный прокси-сервер внутри браузера)
+//( Сервис-воркер — личный прокси-сервер внутри браузера )
 
 // Имена «полок» в хранилище Cache API. Меняем цифру (v6 -> v7), когда хотим принудительно обновить кэш у всех.
 const CACHE_CORE = 'bobber-shell-core-v7'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки, главная, 404)
@@ -15,7 +15,9 @@ let serverOfflineUntil = 0; // Метка времени (timestamp): до ка�
  * Зачем: чтобы не тратить 350 мс на каждый из 10 файлов подряд, если сервер уже секунду назад не ответил.
  */
 function isServerLikelyOffline() {
-    return !self.navigator.onLine || Date.now() < serverOfflineUntil;
+
+	return !self.navigator.onLine || Date.now() < serverOfflineUntil;
+
 }
 
 // Список файлов, которые кладовщик обязан скачать в «закрома» сразу при первой установке сайта.
@@ -66,36 +68,52 @@ const PRECACHE_URLS = [
 /**
  * Событие INSTALL — срабатывает один раз, когда браузер увидел новый sw.js.
  */
-self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_CORE).then(async (cache) => {
-            await Promise.allSettled(
-                PRECACHE_URLS.map((url) => cache.add(url))
+self.addEventListener( 'install', (event) => {
+
+	event.waitUntil(
+
+		caches.open(CACHE_CORE).then(async (cache) => {
+
+			await Promise.allSettled(
+
+				PRECACHE_URLS.map((url) => cache.add(url))
+
             );
+
             return self.skipWaiting();
+
         })
+
     );
+
 });
 
 /**
  * Событие ACTIVATE — срабатывает сразу после того, как новый воркер захватил власть.
  */
-self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys().then((keys) => Promise.all(
-            keys
+self.addEventListener( 'activate', (event) => {
+
+	event.waitUntil(
+
+		caches.keys().then((keys) => Promise.all(
+
+			keys
                 .filter((key) => key !== CACHE_CORE && key !== CACHE_DATA)
                 .map((key) => caches.delete(key))
+
         )).then(() => self.clients.claim())
+
     );
+
 });
+
 /**
  * Событие MESSAGE — приём команд от клиентской оболочки (BobberShell / OfflineRouter).
  * Зачем: когда пользователь открывает раздел или карточку/инструмент, страница передаёт сюда
  * декларативный список файлов (из поля "cache" в *.page.json или "_cache" в _.json),
  * чтобы кладовщик тихо в фоне положил их в CACHE_DATA для будущей работы в оффлайне.
  */
-self.addEventListener('message', (event) => {
+self.addEventListener( 'message', ( event ) => {
     const data = event.data;
     if (!data || data.type !== 'CACHE_URLS' || !Array.isArray(data.urls)) return;
 
@@ -107,7 +125,7 @@ self.addEventListener('message', (event) => {
  * Пропускает пустые строки, чужие домены, дубликаты и файлы, которые уже лежат в закромах.
  * Использует mode: 'cors' и credentials: 'same-origin', чтобы кэш 1-в-1 совпадал с ES-модулями (<script type="module">).
  */
-async function precacheDeclaredUrls(rawUrls) {
+async function precacheDeclaredUrls( rawUrls ){
     // Если браузер точно знает, что интернета нет — не тратим силы
     if (!self.navigator.onLine) return;
 
@@ -153,12 +171,15 @@ async function precacheDeclaredUrls(rawUrls) {
 /**
  * Событие FETCH — главный перехватчик. Через него проходит КАЖДЫЙ GET-запрос со страницы.
  */
-self.addEventListener('fetch', (event) => {
-    const req = event.request;
-    if (req.method !== 'GET') return;
+self.addEventListener( 'fetch', ( event ) => {
+
+	const req = event.request;
+
+	if (req.method !== 'GET') return;
 
     const url = new URL(req.url);
-    if (url.origin !== self.location.origin) return;
+
+	if (url.origin !== self.location.origin) return;
 
     if (req.mode === 'navigate') {
         event.respondWith(handleNavigate(req));
@@ -171,12 +192,13 @@ self.addEventListener('fetch', (event) => {
     }
 
     event.respondWith(cacheFirst(req));
+
 });
 
 /**
  * Умный fetch с таймером.
  */
-function fetchWithTimeout(req, ms = NET_TIMEOUT_MS) {
+function fetchWithTimeout( req, ms = NET_TIMEOUT_MS ){
     if (isServerLikelyOffline()) {
         return Promise.reject(new Error('offline'));
     }
@@ -197,7 +219,7 @@ function fetchWithTimeout(req, ms = NET_TIMEOUT_MS) {
 /**
  * Тактика для открытия HTML-страницы в адресной строке.
  */
-async function handleNavigate(req) {
+async function handleNavigate( req ){
     try {
         const netRes = await fetchWithTimeout(req);
         if (netRes && netRes.ok) {
@@ -228,7 +250,7 @@ async function handleNavigate(req) {
  * Тактика «Сначала закрома» (Cache First) — для скриптов, CSS, шрифтов и иконок.
  * ignoreSearch: true позволяет находить файлы в кэше, даже если к URL добавлены параметры (?t=..., ?v=...).
  */
-async function cacheFirst(req) {
+async function cacheFirst( req ){
     const cached = await caches.match(req, { ignoreSearch: true });
     if (cached) return cached;
     try {
@@ -247,7 +269,7 @@ async function cacheFirst(req) {
  * Тактика «Отдай сразу из закромов, а в фоне обнови» (Stale-While-Revalidate) — для /cnt/*.
  * ignoreSearch: true гарантирует попадание в кэш при наличии query-параметров.
  */
-async function staleWhileRevalidate(req) {
+async function staleWhileRevalidate( req ){
     const cached = await caches.match(req, { ignoreSearch: true });
 
     if (cached && isServerLikelyOffline()) {
