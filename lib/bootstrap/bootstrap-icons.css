@@ -124,3 +124,10 @@
 
 .bi-keyboard::before{ content: "\F451"; }
 .bi-three-dots-vertical::before{ content: "\F5D3"; }
+
+.bi-square::before{ content: "\F584"; }
+.bi-check-square::before{ content: "\F26D"; }
+
+
+.bi-unlock::before{ content: "\F600"; }
+.bi-lock-fill::before{ content: "\F47A"; }

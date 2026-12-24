@@ -8,6 +8,6 @@
 	"styles": [ "base" ],
 	"cache": [
 		"/cnt/tools/_.css",
-		"/cnt/tools/_item.page.json"
+		"/cnt/tools/_item.page"
 	]
 }

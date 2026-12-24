@@ -3,8 +3,8 @@
 //( Сервис-воркер — личный прокси-сервер внутри браузера )
 
 // Имена «полок» в хранилище Cache API. Меняем цифру (v6 -> v7), когда хотим принудительно обновить кэш у всех.
-const CACHE_CORE = 'bobber-shell-core-v7'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки, главная, 404)
-const CACHE_DATA = 'bobber-shell-data-v7'; // Полка 2: декларативный кэш разделов/карточек и посещённые страницы
+const CACHE_CORE = 'bobber-shell-core-v8'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки, главная, 404)
+const CACHE_DATA = 'bobber-shell-data-v8'; // Полка 2: декларативный кэш разделов/карточек и посещённые страницы
 
 //const NET_TIMEOUT_MS = 350; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
 const NET_TIMEOUT_MS = 2500; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
@@ -53,7 +53,7 @@ const PRECACHE_URLS = [
     '/lib/bobber/shell/css/desktop.css',
 
     '/cnt/index/_nav.json',
-    '/cnt/index/_.page.json',
+    '/cnt/index/_.page',
     '/cnt/index/_.json',
     '/cnt/index/_.html',
     '/cnt/index/_.css',
@@ -62,7 +62,7 @@ const PRECACHE_URLS = [
     '/cnt/index/_.mobile.css',
     '/cnt/index/_.tablet.css',
 
-    '/cnt/notFound/_.page.json',
+    '/cnt/notFound/_.page',
     '/cnt/notFound/_.json',
     '/cnt/notFound/_.html',
     '/cnt/notFound/_.css'

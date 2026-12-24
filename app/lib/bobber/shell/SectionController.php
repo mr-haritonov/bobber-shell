@@ -8,8 +8,11 @@ class SectionController{
 	protected $opts = [];
 
 	public function __construct( $section ){
+
 		$this->section = $section;
+
 		$this->cntDir = '/cnt/' . $section;
+
 	}
 
 	public function run( $segments = [] ){
@@ -55,20 +58,24 @@ class SectionController{
 
 		if( count( $segments ) === 0 ){
 
-			$passportRel = $this->cntDir . '/_.page.json';
+			$passportRel = $this->cntDir . '/_.page';
 
-		} else if( count( $segments ) === 1 ){
+		} else
+
+		if( count( $segments ) === 1 ){
 
 			$itemId = preg_replace( '/[^a-zA-Z0-9_-]/', '', (string)$segments[0] );
 
 			$itemDir = $this->cntDir . '/a/' . $itemId;
 
-			$passportRel = $itemDir . '/_.page.json';
+			$passportRel = $itemDir . '/_.page';
 
 		}
 
 		if( $passportRel === '' || !is_file( PUBLIC_ROOT . $passportRel ) ){
+
 			return false;
+
 		}
 
 		$visited = [];
@@ -111,7 +118,9 @@ class SectionController{
 	protected function resolvePage( $passportRel, &$visited = [], &$chain = [] ){
 
 		if( !is_string( $passportRel ) || $passportRel === '' ){
+
 			return [];
+
 		}
 
 		if( isset( $visited[ $passportRel ] ) ){
@@ -167,7 +176,9 @@ class SectionController{
 		$spreadIndex = array_search( '...', $childArr, true );
 
 		if( $spreadIndex === false ){
+
 			return $childArr;
+
 		}
 
 		$merged = [];
@@ -177,7 +188,9 @@ class SectionController{
 			if( $idx === $spreadIndex ){
 
 				foreach( $parentArr as $pItem ){
+
 					$merged[] = $pItem;
+
 				}
 
 			} else {
@@ -307,13 +320,13 @@ class SectionController{
 
 	SectionController — базовый контроллер раздела в Bobber Shell (PHP 5.6).
 
-	Точка входа любого маршрута — паспорт страницы (_.page.json):
-	- /cnt/{section}/_.page.json        для корня раздела
-	- /cnt/{section}/a/{id}/_.page.json для вложенного элемента
+	Точка входа любого маршрута — паспорт страницы (_.page):
+	- /cnt/{section}/_.page        для корня раздела
+	- /cnt/{section}/a/{id}/_.page		 для вложенного элемента
 
 	Наследование паспортов и массивов через оператор "...":
 	{
-		"...": "/cnt/tools/_item.page.json",
+		"...": "/cnt/tools/_item.page",
 		"title": "IconFont Studio",
 		"tpl": "/cnt/tools/a/icon-font/_.html",
 		"opts": "/cnt/tools/a/icon-font/_.json",

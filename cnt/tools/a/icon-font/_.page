@@ -1,5 +1,5 @@
 {
-	"...": "/cnt/tools/_item.page.json",
+	"...": "/cnt/tools/_item.page",
 	"title": "IconFont Studio — Редактор WOFF2",
 	"description": "Локальный редактор иконочных шрифтов (.woff2 / .ttf / .otf), буфер обмена между вкладками и генерация CSS.",
 	"tpl": "/cnt/tools/a/icon-font/_.html",

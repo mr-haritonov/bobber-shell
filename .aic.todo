@@ -59,6 +59,13 @@
 ///////////////////////////////////////////////////////////////////////////////
 { // ЛОГ ВНЕДРЕНИЙ ( ПОСЛЕДНИЕ ФИКСЫ )
 
+	## 2026-12-22 -[x] Устранение FOUC, View Transitions, нарезка shell.js и паспорта *.page
+
+	* В `lib/bobber/shell/router.js` (`OfflineRouter`) внедрена предзагрузка стилей нового раздела (`#preloadSectionStyles`) и атомарный коммит DOM (`#commitSectionStyles` + `document.startViewTransition`), что устранило FOUC при SPA-переходах и добавило плавный кроссфейд.
+	* В `lib/bobber/shell/theme.js` (`ThemeManager.set()`) добавлен `document.startViewTransition` для плавного переключения светлой/тёмной тем на тяжёлом DOM (2000+ иконок в IconFont Studio).
+	* Монолитный `lib/bobber/shell/shell.js` разделён на три независимых модуля: `theme.js` (`ThemeManager`), `router.js` (`OfflineRouter`) и `shell.js` (`BobberShell`).
+	* Паспорта страниц переведены с `*.page.json` на лаконичное расширение `*.page` (`_.page`, `_item.page`) в `SectionController.php`, `router.js`, `cnt/*` и `sw.js` (`v8`), а в `.htaccess` зарегистрирован MIME-тип `AddType application/json .page`.
+
 
 	 ## 2026-12-22 -[x] Устранение FOUC, View Transitions и модульное разделение shell.js
 
