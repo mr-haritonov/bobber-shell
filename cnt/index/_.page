@@ -3,7 +3,7 @@
 	"width": "boxed",
 	"title": "bobber-shell",
 	"description": "Гибридная оболочка и инструменты разработки для автономных веб-приложений",
-	"tpl": "/stc/layout/landing.html",
+	"tpl": "/stc/layout/root/default.html",
 	"opts": "/cnt/index/_.json",
 	"styles": [
 		"base",

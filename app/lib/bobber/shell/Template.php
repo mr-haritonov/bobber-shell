@@ -56,25 +56,6 @@ class Template{
 
 	}
 
-	private static function resolvePartPath($target){
-
-		$clean = trim((string) $target);
-		if ($clean === '' || strpos($clean, '..') !== false){
-			return '';
-		}
-
-		if (substr($clean, 0, 1) !== '/'){
-			$clean = '/stc/layout/' . $clean;
-		}
-
-		if (substr($clean, -5) !== '.html'){
-			$clean .= '.html';
-		}
-
-		return $clean;
-
-	}
-
 	private static function processLoops($html, array $data){
 
 		$out = '';

@@ -228,7 +228,7 @@ class SectionController{
 			'back' => '',			// Кнопка назад, будет выведена в шапке страницы если тут будет адрес
 			'title' => $title,
 			'description' => '',
-			'tpl' => '/stc/layout/page.html',
+			'tpl' => '/stc/layout/root/default.html',
 			'html' => [],			// Карта внутренних шаблонов: [ 'content' => '/cnt/.../_.html', 'asideLeft' => '...' ]
 			'opts' => '',			// Путь к JSON с состоянием страницы (opts)
 			'libs' => [],

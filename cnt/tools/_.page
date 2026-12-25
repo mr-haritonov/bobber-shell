@@ -3,7 +3,7 @@
 	"aside": "none",
 	"width": "boxed",
 	"title": "Инструменты",
-	"tpl": "/stc/layout/page.html",
+	"tpl": "/stc/layout/root/default.html",
 	"opts": "/cnt/tools/_.json",
 	"styles": [ "base" ],
 	"cache": [

@@ -3,7 +3,7 @@
 	"width": "boxed",
 	"title": "404 — Страница не найдена",
 	"description": "Запрошенная страница не найдена или была перемещена",
-	"tpl": "/stc/layout/landing.html",
+	"tpl": "/stc/layout/root/default.html",
 	"opts": "/cnt/notFound/_.json",
 	"styles": [ "base" ],
 	"libs": []

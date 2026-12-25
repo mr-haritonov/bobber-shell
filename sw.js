@@ -3,8 +3,8 @@
 //( Сервис-воркер — личный прокси-сервер внутри браузера )
 
 // Имена «полок» в хранилище Cache API. Меняем цифру (v6 -> v7), когда хотим принудительно обновить кэш у всех.
-const CACHE_CORE = 'bobber-shell-core-v9'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки, главная, 404)
-const CACHE_DATA = 'bobber-shell-data-v9'; // Полка 2: декларативный кэш разделов/карточек и посещённые страницы
+const CACHE_CORE = 'bobber-shell-core-v10'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки, главная, 404)
+const CACHE_DATA = 'bobber-shell-data-v10'; // Полка 2: декларативный кэш разделов/карточек и посещённые страницы
 
 //const NET_TIMEOUT_MS = 350; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
 const NET_TIMEOUT_MS = 2500; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
@@ -52,14 +52,11 @@ const PRECACHE_URLS = [
     '/lib/bobber/shell/css/tablet.css',
     '/lib/bobber/shell/css/desktop.css',
 
-    '/stc/layout/header/default.html',
-    '/stc/layout/header/service.html',
-    '/stc/layout/footer/default.html',
-    '/stc/layout/landing.html',
-    '/stc/layout/page.html',
-    '/stc/layout/service.html',
-    '/stc/layout/catalog.html',
-    '/stc/layout/article.html',
+	'/stc/layout/header/default.html',
+	'/stc/layout/header/service.html',
+	'/stc/layout/footer/default.html',
+	'/stc/layout/root/default.html',
+	'/stc/layout/root/service.html',
 
     '/cnt/index/_nav.json',
     '/cnt/index/_.page',
