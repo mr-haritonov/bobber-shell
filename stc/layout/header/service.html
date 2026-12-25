@@ -1,0 +1,33 @@
+<header>
+	<div data-area="bar">
+
+		<div data-area="bar-left">
+			<a href="{{page.back|default:/}}" name="nav-back" class="btn btn-icon" title="Назад">
+				<i class="bi bi-chevron-left"></i>
+			</a>
+		</div>
+
+		<div data-area="bar-title">
+			{{page.title}}
+		</div>
+
+		<div data-area="bar-right">
+			<button type="button" name="toggle-theme" class="btn btn-icon" title="Переключить тему">
+				<i class="bi bi-moon-stars"></i>
+			</button>
+			<button type="button" name="toggle-nav" class="btn btn-icon" aria-expanded="false" title="Меню сервиса">
+				<i class="bi bi-dots-vertical"></i>
+			</button>
+		</div>
+
+	</div>
+
+	<nav data-area="nav">
+		<div data-area="nav-inner">
+			<a href="/">На главную</a>
+			<!--loop:nav-->
+				<a href="{{href}}">{{title}}</a>
+			<!--/loop:nav-->
+		</div>
+	</nav>
+</header>

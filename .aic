@@ -149,7 +149,9 @@ bobber-shell/
 │       │   └── template.js              # Изоморфный клиентский шаблонизатор (зеркало Template.php)
 │       ├── bobber.js                    # Ядро фреймворка Bobber (controls, modifiers, strategies, shell.register / cacheLoadedResources)
 ├── stc/								 # Системная статика движка (общие иконки навигации, SVG/медиа)
+│   ├── layout/                          # Публичные HTML-модули оболочки (header/, footer/, landing.html, page.html, service.html, catalog.html, article.html)
 │   └── i/
+
 
 
 ## 4. Технические константы и соглашения

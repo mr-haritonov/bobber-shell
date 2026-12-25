@@ -85,6 +85,15 @@ class SectionController{
 		$this->page = array_merge( $this->defaultPageConfig(), $resolvedPassport );
 		$this->page['_itemDir'] = $itemDir;
 
+		$baseDir = $itemDir !== '' ? $itemDir : $this->cntDir;
+		$htmlMap = ( isset( $this->page['html'] ) && is_array( $this->page['html'] ) ) ? $this->page['html'] : [];
+
+		if( empty( $htmlMap['content'] ) && is_file( PUBLIC_ROOT . $baseDir . '/_.html' ) ){
+			$htmlMap['content'] = $baseDir . '/_.html';
+		}
+
+		$this->page['html'] = $htmlMap;
+
 		$this->opts = [];
 
 		if( isset( $this->page['opts'] ) && is_string( $this->page['opts'] ) && $this->page['opts'] !== '' ){
@@ -102,7 +111,8 @@ class SectionController{
 			[
 				$this->cntDir . '/_nav.json',
 				$this->page['tpl']
-			]
+			],
+			array_values( array_filter( $htmlMap, 'is_string' ) )
 		);
 
 		if( !empty( $this->page['opts'] ) ){
@@ -210,7 +220,6 @@ class SectionController{
 		$isNotFound = ( $this->section === SECTION_NOT_FOUND );
 
 		$title = $isNotFound ? '404 — Страница не найдена' : 'bobber-shell';
-		$tpl = $this->cntDir . '/_.html';
 
 		return [
 			'layout' => 'page',		// 'landing' | 'page'
@@ -219,13 +228,15 @@ class SectionController{
 			'back' => '',			// Кнопка назад, будет выведена в шапке страницы если тут будет адрес
 			'title' => $title,
 			'description' => '',
-			'tpl' => $tpl,
+			'tpl' => '/stc/layout/page.html',
+			'html' => [],			// Карта внутренних шаблонов: [ 'content' => '/cnt/.../_.html', 'asideLeft' => '...' ]
 			'opts' => '',			// Путь к JSON с состоянием страницы (opts)
 			'libs' => [],
 			'cache' => []			// Декларативный список URL для фонового кэширования в Service Worker
 		];
 
 	}
+
 
 	protected function loadNav(){
 		$sectionNavFile = PUBLIC_ROOT . $this->cntDir . '/_nav.json';
@@ -264,6 +275,7 @@ class SectionController{
 	}
 
 	protected function renderShell(){
+		
 		if( $this->section === SECTION_NOT_FOUND && !headers_sent() ){
 			http_response_code( 404 );
 		}
@@ -294,17 +306,33 @@ class SectionController{
 		}
 		$cacheUrls = array_values( array_unique( $cacheUrls ) );
 
-		$contentHtml = '';
+		if( empty( $this->page['html']['content'] ) && is_file( PUBLIC_ROOT . $this->cntDir . '/_.html' ) ){
+			$this->page['html']['content'] = $this->cntDir . '/_.html';
+		}
+
+		$renderData = array_merge(
+			$this->opts,
+			[
+				'page' => $this->page,
+				'html' => $this->page['html'],
+				'nav' => $navItems,
+				'logoSvg' => $logoSvg
+			]
+		);
+
+		$bodyHtml = '';
 
 		if( !empty( $this->page['tpl'] ) && is_file( PUBLIC_ROOT . $this->page['tpl'] ) ){
 
 			$tplSource = file_get_contents( PUBLIC_ROOT . $this->page['tpl'] );
 
-			$contentHtml = \Bobber\Shell\Template::render( $tplSource, $this->opts );
+			$bodyHtml = \Bobber\Shell\Template::render( $tplSource, $renderData );
 
 		}
 
 		require APP_ROOT . '/views/shell.php';
+
+
 	}
 
 

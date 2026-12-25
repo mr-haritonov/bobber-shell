@@ -3,6 +3,7 @@
 	"aside": "none",
 	"width": "fluid",
 	"back": "/tools/",
+	"tpl": "/stc/layout/service.html",
 	"styles": [ "base" ],
 	"cache": [
 		"/cnt/tools/_.css"

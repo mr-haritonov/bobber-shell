@@ -6,7 +6,9 @@ class Template{
 
 	public static function render($html, array $data = [], array $options = []){
 
-		$result = self::processLoops($html, $data);
+		$depth = isset($options['_depth']) ? (int) $options['_depth'] : 0;
+		$result = self::processParts($html, $data, $depth);
+		$result = self::processLoops($result, $data);
 		$result = self::processConditions($result, $data);
 		$result = self::processVariables($result, $data);
 
@@ -15,6 +17,61 @@ class Template{
 		}
 
 		return $result;
+
+	}
+
+	private static function processParts($html, array $data, $depth = 0){
+
+		if ($depth > 10 || strpos($html, '<!--part:') === false){
+			return $html;
+		}
+
+		return preg_replace_callback('/<!--part:([^{}]+|\{\{[\w.]+\}\}|[\w.\/-]*\{\{[\w.]+\}\}[\w.\/-]*)-->/', function ($m) use ($data, $depth){
+
+			$rawTarget = trim($m[1]);
+
+			$relPath = preg_replace_callback('/\{\{([\w.]+)\}\}/', function ($vm) use ($data){
+				$val = self::resolvePath($data, $vm[1]);
+				return ($val === null || is_array($val)) ? '' : (string) $val;
+			}, $rawTarget);
+
+			$relPath = trim($relPath);
+			if ($relPath === '' || substr($relPath, 0, 1) !== '/' || strpos($relPath, '..') !== false){
+				return '';
+			}
+
+			$fullPath = defined('PUBLIC_ROOT') ? PUBLIC_ROOT . $relPath : $relPath;
+			if (!is_file($fullPath)){
+				return '';
+			}
+
+			$partHtml = file_get_contents($fullPath);
+			if ($partHtml === false || $partHtml === ''){
+				return '';
+			}
+
+			return self::render($partHtml, $data, ['_depth' => $depth + 1]);
+
+		}, $html);
+
+	}
+
+	private static function resolvePartPath($target){
+
+		$clean = trim((string) $target);
+		if ($clean === '' || strpos($clean, '..') !== false){
+			return '';
+		}
+
+		if (substr($clean, 0, 1) !== '/'){
+			$clean = '/stc/layout/' . $clean;
+		}
+
+		if (substr($clean, -5) !== '.html'){
+			$clean .= '.html';
+		}
+
+		return $clean;
 
 	}
 

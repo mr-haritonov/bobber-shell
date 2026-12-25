@@ -2,7 +2,6 @@
 	"...": "/cnt/tools/_item.page",
 	"title": "IconFont Studio — Редактор WOFF2",
 	"description": "Локальный редактор иконочных шрифтов (.woff2 / .ttf / .otf), буфер обмена между вкладками и генерация CSS.",
-	"tpl": "/cnt/tools/a/icon-font/_.html",
 	"libs": [
 		"/cnt/tools/a/icon-font/js/opentype.js-1.3.4/package/dist/opentype.min.js",
 		{ "src": "/cnt/tools/a/icon-font/js/app.js", "module": true }
