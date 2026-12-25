@@ -57,12 +57,13 @@
 { // ЛОГ ВНЕДРЕНИЙ ( ПОСЛЕДНИЕ ФИКСЫ )
 
 
-	## 2026-12-25 -[x] Модульная композиция оболочки (stc/layout/, директива part, объект html в паспорте)
+	## 2026-12-25 -[x] Модульная композиция оболочки (stc/layout/root/, директива part, объект html в паспорте)
 
 	* В Template.php и template.js внедрена директива <!--part:/полный/путь.html--> (с поддержкой переменных {{html.content}} и защитой от рекурсии); клиентский renderTemplate переведён на async без легаси-дублей.
-	* Облегчён app/views/shell.php до чистого каркаса <html><head>...</head><body>{{{body}}}</body></html>; вся геометрия <body> вынесена в публичные шаблоны stc/layout/ (header/default.html, header/service.html, footer/default.html, landing.html, page.html, service.html, catalog.html, article.html).
-	* В SectionController.php и lib/bobber/shell/router.js добавлен резолвинг объекта page.html с автоподстановкой соседнего _.html в html.content, атомарная перерисовка document.body при SPA-навигации и обновление sw.js (v9).
-	* Паспорта cnt/index/_.page, cnt/tools/_.page, cnt/tools/_item.page, cnt/tools/a/*/_.page и cnt/notFound/_.page переведены на новую архитектуру (инструменты получили сервисную шапку без футера).
+	* Облегчён app/views/shell.php до чистого каркаса <html><head>...</head><body>{{{body}}}</body></html>; вся геометрия <body> вынесена в публичные модули stc/layout/ (root/default.html, root/service.html, header/default.html, header/service.html, footer/default.html).
+	* В SectionController.php и lib/bobber/shell/router.js добавлен резолвинг объекта page.html с автоподстановкой соседнего _.html в html.content, атомарная перерисовка document.body при SPA-навигации и обновление sw.js (v10).
+	* Шаблоны cnt/**/_.html обёрнуты в <main>, а паспорта *.page переведены на stc/layout/root/* (инструменты получили сервисную шапку без футера).
+
 
 
 	## 2026-12-22 -[x] Устранение FOUC, View Transitions, нарезка shell.js и паспорта *.page

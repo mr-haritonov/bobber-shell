@@ -148,8 +148,11 @@ bobber-shell/
 │       │   ├── mediaEvents.js           # Отслеживание брейкпоинтов экрана (mobile / tablet / desktop)
 │       │   └── template.js              # Изоморфный клиентский шаблонизатор (зеркало Template.php)
 │       ├── bobber.js                    # Ядро фреймворка Bobber (controls, modifiers, strategies, shell.register / cacheLoadedResources)
-├── stc/								 # Системная статика движка (общие иконки навигации, SVG/медиа)
-│   ├── layout/                          # Публичные HTML-модули оболочки (header/, footer/, landing.html, page.html, service.html, catalog.html, article.html)
+├── stc/								 # Системная статика движка (шаблоны макетов, общие иконки навигации, SVG/медиа)
+│   ├── layout/                          # Публичные HTML-модули оболочки
+│   │   ├── root/                        # Корневые обвязки <body> (default.html, service.html)
+│   │   ├── header/                      # Варианты шапок (default.html, service.html)
+│   │   └── footer/                      # Варианты подвалов (default.html)
 │   └── i/
 
 
