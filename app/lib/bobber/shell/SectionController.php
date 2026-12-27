@@ -220,6 +220,8 @@ class SectionController{
 		$isNotFound = ( $this->section === SECTION_NOT_FOUND );
 
 		$title = $isNotFound ? '404 — Страница не найдена' : 'bobber-shell';
+		
+		$template = '/stc/layout/root/default.html';
 
 		return [
 			'layout' => 'page',		// 'landing' | 'page'
@@ -228,7 +230,7 @@ class SectionController{
 			'back' => '',			// Кнопка назад, будет выведена в шапке страницы если тут будет адрес
 			'title' => $title,
 			'description' => '',
-			'tpl' => '/stc/layout/root/default.html',
+			'tpl' => $template,
 			'html' => [],			// Карта внутренних шаблонов: [ 'content' => '/cnt/.../_.html', 'asideLeft' => '...' ]
 			'opts' => '',			// Путь к JSON с состоянием страницы (opts)
 			'libs' => [],

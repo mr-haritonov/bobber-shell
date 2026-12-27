@@ -44,7 +44,11 @@
     --main-padding: 2rem;
     --footer-fsize: 1.6rem;
 
-    --border-style: 1px solid var(--border-c);
+    
+	--control-font-size: 16px;
+	--control-line-height: var( --line-height );
+	
+	--border-style: 1px solid var(--border-c);
     --control-border-radius: 4px;
 }
 
