@@ -130,12 +130,10 @@ bobber-shell/
 │       ├── _.json                       # Данные 404
 │       └── _.css                        # Стили страницы 404 в единой стилистике с Hero
 ├── lib/                                 # Клиентские модули и библиотеки (публичный контур)
-│   ├── bootstrap/
-│   │   └── bootstrap-icons.css          # Иконочный шрифт B-icons
 │   └── bobber/
 │       ├── shell/
 │       │   ├── shell.js                 # Клиентский дирижёр оболочки: BobberShell (инициализация, события, SW)
-│       │   ├── router.js                # Клиентский SPA/Offline-роутер: OfflineRouter (паспорта _.page.json, ViewTransition)
+│       │   ├── router.js                # Клиентский SPA/Offline-роутер: OfflineRouter (паспорта _.page, ViewTransition)
 │       │   ├── theme.js                 # Управление светлой и тёмной темой: ThemeManager (ViewTransition)
 │       │   └── css/
 │       │       ├── base.css             # Базовая типографика, переменные, reset, .btn и @scope([data-area=skeleton])
@@ -144,10 +142,11 @@ bobber-shell/
 │       │       ├── mobile.css           # Адаптивная сетка <= 500px
 │       │       ├── tablet.css           # Адаптивная сетка 501px — 900px
 │       │       └── desktop.css          # Десктопная сетка >= 901px ([full-start]..[content-start]..[full-end])
-│       └── utils/
+│       ├── utils/
 │       │   ├── mediaEvents.js           # Отслеживание брейкпоинтов экрана (mobile / tablet / desktop)
 │       │   └── template.js              # Изоморфный клиентский шаблонизатор (зеркало Template.php)
 │       ├── bobber.js                    # Ядро фреймворка Bobber (controls, modifiers, strategies, shell.register / cacheLoadedResources)
+│       └── icons.css                    # Иконочный шрифт B-icons (единый стандарт с bobber-core)
 ├── stc/								 # Системная статика движка (шаблоны макетов, общие иконки навигации, SVG/медиа)
 │   ├── layout/                          # Публичные HTML-модули оболочки
 │   │   ├── root/                        # Корневые обвязки <body> (default.html, service.html)

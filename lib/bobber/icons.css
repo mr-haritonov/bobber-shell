@@ -1,11 +1,23 @@
-/* Bootstrap Icons v1.13.1 (https://icons.getbootstrap.com/)*/
+/*
+ * Bobber Icons
+ * Includes glyphs from:
+ * - Bootstrap Icons v1.13.1 (https://getbootstrap.com) | MIT License
+ * - Lucide Icons (https://lucide.dev) | ISC License
+ * - Custom icons by Bobber
+ */
+ 
+
+@font-face {
+
+  font-display: block;
+  font-family: "B-icons";
+  src: url("../../fonts/b-icons.woff2") format("woff2");
+
+}
 
 .bi{
 
-	/*display: contents;*/
-	display: inline-flex;
-	
-	/*line-height: 1;*/
+    display: inline-flex;
 
 	&::before{
 	  display: inline-block;
@@ -117,10 +129,16 @@
 .bi-calendar3::before { content: "\F214"; }
 .bi-calendar2-date::before { content: "\F1FA"; }
 
-
 .bi-sun-fill::before{ content: "\F5A1"; }
 .bi-moon-stars::before{ content: "\F496"; }
 
 
 .bi-keyboard::before{ content: "\F451"; }
 .bi-three-dots-vertical::before{ content: "\F5D3"; }
+
+.bi-square::before{ content: "\F584"; }
+.bi-check-square::before{ content: "\F26D"; }
+
+
+.bi-unlock::before{ content: "\F600"; }
+.bi-lock-fill::before{ content: "\F47A"; }

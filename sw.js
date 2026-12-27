@@ -2,9 +2,10 @@
 
 //( Сервис-воркер — личный прокси-сервер внутри браузера )
 
-// Имена «полок» в хранилище Cache API. Меняем цифру (v6 -> v7), когда хотим принудительно обновить кэш у всех.
-const CACHE_CORE = 'bobber-shell-core-v10'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки, главная, 404)
-const CACHE_DATA = 'bobber-shell-data-v10'; // Полка 2: декларативный кэш разделов/карточек и посещённые страницы
+// Имена «полок» в хранилище Cache API. Меняем цифру (v10 -> v11), когда хотим принудительно обновить кэш у всех.
+const CACHE_CORE = 'bobber-shell-core-v11'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки, главная, 404)
+const CACHE_DATA = 'bobber-shell-data-v11'; // Полка 2: декларативный кэш разделов/карточек и посещённые страницы
+
 
 //const NET_TIMEOUT_MS = 350; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
 const NET_TIMEOUT_MS = 2500; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
@@ -26,16 +27,21 @@ function isServerLikelyOffline() {
 const PRECACHE_URLS = [
     
 	'/',
+
     '/manifest.webmanifest',
+
     '/logo.svg',
     '/favicon.ico',
     '/favicon.svg',
     '/apple-touch-icon.png',
     '/icon-192.png',
     '/icon-512.png',
+
     '/fonts/inter-regular.woff2',
     '/fonts/b-icons.woff2',
-	'/lib/bootstrap/bootstrap-icons.css',
+
+	'/lib/bobber/icons.css',
+	'/lib/bobber/bobber.js',
 	
 	'/lib/bobber/bobber.js',
 

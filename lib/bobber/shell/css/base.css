@@ -6,14 +6,6 @@
     font-display: swap;
 }
 
-@font-face {
-    font-family: 'B-icons';
-    src: url('/fonts/b-icons.woff2') format('woff2');
-    font-weight: normal;
-    font-style: normal;
-    font-display: block;
-}
-
 :root {
 
 	--surface-bg: var(--body-bg);  /* Цвет поверхности */

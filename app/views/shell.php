@@ -20,7 +20,7 @@
 
 		<!-- 1. Базовая геометрия, иконки и стили контента -->
 		<link rel="stylesheet" href="/lib/bobber/shell/css/base.css">
-		<link rel="stylesheet" href="/lib/bootstrap/bootstrap-icons.css">
+		<link rel="stylesheet" href="/lib/bobber/icons.css">
 		<?php if( $cntPath && is_file( $cntPath . '/_.css' ) ): ?>
 			<link rel="stylesheet" href="<?= $cntDir ?>/_.css" data-section-sheet>
 		<?php endif; ?>
