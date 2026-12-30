@@ -144,6 +144,15 @@
 ///////////////////////////////////////////////////////////////////////////////
 { // ЛОГ ВНЕДРЕНИЙ ( ПОСЛЕДНИЕ ФИКСЫ )
 
+
+	## 2026-12-30 -[x] Поддержка GitHub Pages и подкаталогов (BASE_PATH, 404.html, .nojekyll)
+
+	* Добавлены `.nojekyll` (публикация файлов с префиксом `_` на GitHub Pages) и единая статическая точка входа `404.html` с автоопределением `<base href>`.
+	* В `OfflineRouter` (`router.js`), `BobberShell` (`shell.js`), `template.js` (`fetchPartHtml`) и `sw.js` (`v13`) внедрено вычисление `BASE_PATH` (`/` на PHP или `/{repo}/` на GitHub Pages) с чтением `name` и `start_url` из `manifest.webmanifest`.
+	* Переведены на относительные пути импорты в модулях оболочки, инструменты (`app.js`), `manifest.webmanifest` и `@font-face` в `base.css`.
+	* В `.aic` зафиксирован архитектурный принцип автономности модулей: запрет путей от корня `/` внутри JS-импортов, CSS (`url()`) и манифестов в пользу относительных путей и резолвинга от `import.meta.url`.
+
+
 	## 2026-12-27 -[x] Перенос стилей иконок в lib/bobber/icons.css
 
 	* Папка lib/bootstrap/ упразднена; стили иконочного шрифта B-icons перенесены в lib/bobber/icons.css по единому стандарту с bobber-core (с сохранением иконок square, check-square, unlock, lock-fill и встроенным @font-face).
