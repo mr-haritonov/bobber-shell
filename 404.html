@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru" data-layout="page" data-aside="none" data-width="boxed">
+	
+	<head>
+
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+		<title>Bobber Shell</title>
+
+		<script>
+			(function(){
+				var parts = location.pathname.split('/').filter(Boolean);
+				var base = location.hostname.endsWith('github.io') && parts.length > 0 ? '/' + parts[0] + '/' : '/';
+				var el = document.createElement('base');
+				el.href = base;
+				document.head.appendChild(el);
+			})();
+		</script>
+
+		<link rel="icon" href="favicon.ico" sizes="32x32">
+		<link rel="icon" href="favicon.svg" type="image/svg+xml">
+		<link rel="apple-touch-icon" href="apple-touch-icon.png">
+		<link rel="manifest" href="manifest.webmanifest">
+
+		<!-- 1. Базовая геометрия и иконки -->
+		<link rel="stylesheet" href="lib/bobber/shell/css/base.css">
+		<link rel="stylesheet" href="lib/bobber/icons.css">
+
+		<!-- 2. Светлая и тёмная темы оболочки -->
+		<link rel="stylesheet" href="lib/bobber/shell/css/theme-light.css" id="theme-light" data-theme-sheet="light" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)">
+		<link rel="stylesheet" href="lib/bobber/shell/css/theme-dark.css"  id="theme-dark"  data-theme-sheet="dark"  media="(prefers-color-scheme: dark)">
+
+		<!-- Мгновенное применение сохранённой темы до рендера body -->
+		<script>
+			(function(){
+				var saved = localStorage.getItem('bobber.theme');
+				if (saved === 'dark' || saved === 'light'){
+					document.documentElement.dataset.theme = saved;
+					document.querySelectorAll('link[data-theme-sheet]').forEach(function(link){
+						link.media = (link.dataset.themeSheet === saved) ? 'all' : 'not all';
+					});
+				}
+			})();
+		</script>
+
+		<!-- 3. Триада сеток строго под брейкпоинты -->
+		<link rel="stylesheet" href="lib/bobber/shell/css/mobile.css"  media="(max-width: 500px)">
+		<link rel="stylesheet" href="lib/bobber/shell/css/tablet.css"  media="(min-width: 501px) and (max-width: 900px)">
+		<link rel="stylesheet" href="lib/bobber/shell/css/desktop.css" media="(min-width: 901px)">
+
+		<!-- 4. Ранний модуль каркаса -->
+		<script type="module" src="lib/bobber/shell/shell.js"></script>
+
+	</head>
+
+	<body></body>
+
+</html>

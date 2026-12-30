@@ -6,10 +6,33 @@
 const CACHE_CORE = 'bobber-shell-core-v11'; // Полка 1: железный фундамент (каркас, шрифты, скрипты, иконки, главная, 404)
 const CACHE_DATA = 'bobber-shell-data-v11'; // Полка 2: декларативный кэш разделов/карточек и посещённые страницы
 
+const BASE_PATH = new URL( './', self.registration.scope ).pathname;
 
 //const NET_TIMEOUT_MS = 350; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
 const NET_TIMEOUT_MS = 2500; // Сколько миллисекунд ждём ответа от OpenServer, прежде чем решить, что он спит
 let serverOfflineUntil = 0; // Метка времени (timestamp): до какой секунды не дёргать сервер, если он только что упал
+
+function withBase( path ){
+
+	if( typeof path !== 'string' || path === '' ) return BASE_PATH;
+
+	if( path.startsWith( BASE_PATH ) ) return path;
+
+	return BASE_PATH + path.replace( /^\/+/, '' );
+
+}
+
+function stripBase( pathname ){
+
+	if( pathname.startsWith( BASE_PATH ) ){
+
+		return '/' + pathname.slice( BASE_PATH.length );
+
+	}
+
+	return pathname;
+
+}
 
 /**
  * Проверяет, жив ли сейчас сервер/интернет.
@@ -24,85 +47,87 @@ function isServerLikelyOffline() {
 // Список файлов, которые кладовщик обязан скачать в «закрома» сразу при первой установке сайта.
 // Сюда входит ТОЛЬКО ядро оболочки, главная страница и 404.
 // Контент и ассеты разделов/инструментов (например, /cnt/tools/...) кэшируются декларативно через поле "cache" в *.page.json / _.json.
-const PRECACHE_URLS = [
-    
+let PRECACHE_REL_URLS = [
+
 	'/',
 
-    '/manifest.webmanifest',
+	'404.html',
 
-    '/logo.svg',
-    '/favicon.ico',
-    '/favicon.svg',
-    '/apple-touch-icon.png',
-    '/icon-192.png',
-    '/icon-512.png',
+	'manifest.webmanifest',
 
-    '/fonts/inter-regular.woff2',
-    '/fonts/b-icons.woff2',
+	'logo.svg',
+	'favicon.ico',
+	'favicon.svg',
+	'apple-touch-icon.png',
+	'icon-192.png',
+	'icon-512.png',
 
-	'/lib/bobber/icons.css',
-	'/lib/bobber/bobber.js',
-	
-	'/lib/bobber/bobber.js',
+	'fonts/inter-regular.woff2',
+	'fonts/b-icons.woff2',
 
-	'/lib/bobber/shell/shell.js',
-	'/lib/bobber/shell/theme.js',
-	'/lib/bobber/shell/router.js',
-	
-    '/lib/bobber/utils/template.js',
-    '/lib/bobber/utils/mediaEvents.js',
-    '/lib/bobber/shell/css/base.css',
-    '/lib/bobber/shell/css/theme-light.css',
-    '/lib/bobber/shell/css/theme-dark.css',
-    '/lib/bobber/shell/css/mobile.css',
-    '/lib/bobber/shell/css/tablet.css',
-    '/lib/bobber/shell/css/desktop.css',
+	'lib/bobber/icons.css',
+	'lib/bobber/bobber.js',
 
-	'/stc/layout/header/default.html',
-	'/stc/layout/header/service.html',
-	'/stc/layout/footer/default.html',
-	'/stc/layout/root/default.html',
-	'/stc/layout/root/service.html',
+	'lib/bobber/shell/shell.js',
+	'lib/bobber/shell/theme.js',
+	'lib/bobber/shell/router.js',
 
-    '/cnt/index/_nav.json',
-    '/cnt/index/_.page',
-    '/cnt/index/_.json',
-    '/cnt/index/_.html',
-    '/cnt/index/_.css',
-    '/cnt/index/_.theme-light.css',
-    '/cnt/index/_.theme-dark.css',
-    '/cnt/index/_.mobile.css',
-    '/cnt/index/_.tablet.css',
+	'lib/bobber/utils/template.js',
+	'lib/bobber/utils/mediaEvents.js',
+	'lib/bobber/shell/css/base.css',
+	'lib/bobber/shell/css/theme-light.css',
+	'lib/bobber/shell/css/theme-dark.css',
+	'lib/bobber/shell/css/mobile.css',
+	'lib/bobber/shell/css/tablet.css',
+	'lib/bobber/shell/css/desktop.css',
 
-    '/cnt/notFound/_.page',
-    '/cnt/notFound/_.json',
-    '/cnt/notFound/_.html',
-    '/cnt/notFound/_.css'
+	'stc/layout/header/default.html',
+	'stc/layout/header/service.html',
+	'stc/layout/footer/default.html',
+	'stc/layout/root/default.html',
+	'stc/layout/root/service.html',
+
+	'cnt/index/_nav.json',
+	'cnt/index/_.page',
+	'cnt/index/_.json',
+	'cnt/index/_.html',
+	'cnt/index/_.css',
+	'cnt/index/_.theme-light.css',
+	'cnt/index/_.theme-dark.css',
+	'cnt/index/_.mobile.css',
+	'cnt/index/_.tablet.css',
+
+	'cnt/notFound/_.page',
+	'cnt/notFound/_.json',
+	'cnt/notFound/_.html',
+	'cnt/notFound/_.css'
+
 ];
 
 
 /**
  * Событие INSTALL — срабатывает один раз, когда браузер увидел новый sw.js.
  */
-self.addEventListener( 'install', (event) => {
+self.addEventListener( 'install', ( event ) => {
 
 	event.waitUntil(
 
-		caches.open(CACHE_CORE).then(async (cache) => {
+		caches.open( CACHE_CORE ).then( async ( cache ) => {
 
 			await Promise.allSettled(
 
-				PRECACHE_URLS.map((url) => cache.add(url))
+				PRECACHE_REL_URLS.map( ( url ) => cache.add( withBase( url ) ) )
 
-            );
+			);
 
-            return self.skipWaiting();
+			return self.skipWaiting();
 
-        })
+		} )
 
-    );
+	);
 
-});
+} );
+
 
 /**
  * Событие ACTIVATE — срабатывает сразу после того, как новый воркер захватил власть.
@@ -142,7 +167,8 @@ self.addEventListener( 'message', ( event ) => {
  * Использует mode: 'cors' и credentials: 'same-origin', чтобы кэш 1-в-1 совпадал с ES-модулями (<script type="module">).
  */
 async function precacheDeclaredUrls( rawUrls ){
-    // Если браузер точно знает, что интернета нет — не тратим силы
+    
+	// Если браузер точно знает, что интернета нет — не тратим силы
     if (!self.navigator.onLine) return;
 
     const uniqueUrls = [];
@@ -150,19 +176,27 @@ async function precacheDeclaredUrls( rawUrls ){
 
     // Нормализуем пути и отсеиваем дубликаты и внешние ссылки
     for (const item of rawUrls) {
-        if (typeof item !== 'string' || item === '') continue;
-        try {
-            const parsed = new URL(item, self.location.origin);
-            if (parsed.origin !== self.location.origin) continue;
+        
+		if (typeof item !== 'string' || item === '') continue;
+		try {
+
+			let resolved = item.startsWith( '/' ) ? withBase( item ) : item;
+			let parsed = new URL( resolved, self.location.origin );
+
+			if( parsed.origin !== self.location.origin ) continue;
             const normalized = parsed.pathname + parsed.search;
             if (!seen.has(normalized)) {
                 seen.add(normalized);
                 uniqueUrls.push(normalized);
             }
-        } catch {
-            // Игнорируем некорректные URL
-        }
-    }
+        
+		} catch {
+            
+			// Игнорируем некорректные URL
+        
+		}
+    
+	}
 
     if (uniqueUrls.length === 0) return;
 
@@ -202,10 +236,16 @@ self.addEventListener( 'fetch', ( event ) => {
         return;
     }
 
-    if (url.pathname.startsWith('/cnt/') || url.pathname.startsWith('/stc/layout/')) {
-        event.respondWith(staleWhileRevalidate(req));
-        return;
-    }
+	let appPath = stripBase( url.pathname );
+
+	if( appPath.startsWith( '/cnt/' ) || appPath.startsWith( '/stc/layout/' ) ){
+
+		event.respondWith( staleWhileRevalidate( req ) );
+
+		return;
+
+	}
+
 
     event.respondWith(cacheFirst(req));
 
@@ -240,18 +280,43 @@ async function handleNavigate( req ){
         const netRes = await fetchWithTimeout(req);
         if (netRes && netRes.ok) {
             const cache = await caches.open(CACHE_DATA);
-            cache.put(req, netRes.clone());
+			cache.put( req, netRes.clone() );
+			return netRes;
         }
+
+		if( netRes && netRes.status === 404 ){
+
+			let html = await netRes.text();
+
+			if( html.includes( 'lib/bobber/shell/shell.js' ) ){
+
+				return new Response( html, {
+					status: 200,
+					headers: {
+						'Content-Type': 'text/html; charset=utf-8',
+						'X-Bobber-Static': '1'
+					}
+				} );
+
+			}
+
+		}
+
         return netRes;
+
     } catch {
         // Сначала проверяем, не лежит ли точный слепок этой страницы на полке CACHE_DATA
         const cachedExact = await caches.match(req, { ignoreSearch: true });
         if (cachedExact) return cachedExact;
 
         // Если точного HTML нет — отдаём базовый каркас главной, а клиентский OfflineRouter сам отрисует нужный раздел
-        const shell = await caches.match('/', { ignoreSearch: true });
+        let shell = await caches.match( withBase( '404.html' ), { ignoreSearch: true } )
+			|| await caches.match( BASE_PATH, { ignoreSearch: true } );
+
         if (!shell) return new Response('Offline', { status: 503 });
-        const body = await shell.text();
+       
+
+	   const body = await shell.text();
         return new Response(body, {
             status: 200,
             headers: {

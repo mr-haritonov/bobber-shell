@@ -94,6 +94,8 @@
 .bi-sliders::before { content: "\F56B"; }
 
 .bi-circle::before { content: "\F28A"; }
+.bi-record-circle::before { content: "\F518"; }
+
 .bi-play-circle::before { content: "\F4F3"; }
 .bi-check-circle::before { content: "\F26B"; }
 .bi-pause-circle::before { content: "\F4C2"; }
@@ -142,3 +144,8 @@
 
 .bi-unlock::before{ content: "\F600"; }
 .bi-lock-fill::before{ content: "\F47A"; }
+
+.bi-check2-all::before{ content: "\F26F"; }
+.bi-arrow-repeat::before{ content: "\F130"; }
+
+.bi-check-square-fill::before { content: "\f26c"; }

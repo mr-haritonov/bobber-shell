@@ -79,6 +79,7 @@ bobber-shell/
 ├── .aic.todo                            # Актуальные задачи, лог этапов и правила оформления кода
 ├── .htaccess                            # Единая точка входа (index.php?url=...), 301 редирект на trailing slash, MIME (.mjs, .wasm, .jsbg)
 ├── index.php                            # SSR-точка входа: константы PUBLIC_ROOT, APP_ROOT, SECTION_NOT_FOUND и запуск Router
+├── 404.html                             # Единая статическая точка входа оболочки для GitHub Pages (SPA/Offline fallback)
 ├── manifest.webmanifest                 # PWA-манифест для оффлайн-режима и установки приложения
 ├── logo.svg                             # Векторный логотип в шапку (fill="currentColor", viewBox 32x32)
 ├── favicon.svg                          # Адаптивная SVG-фавиконка под light/dark темы ОС
