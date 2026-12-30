@@ -1,0 +1,496 @@
+@scope ( [data-area="muscles-aside"] ) {
+	:scope {
+		display: flex;
+		flex-direction: column;
+		gap: 1.4rem;
+	}
+
+	> [data-area="aside-head"] {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.8rem;
+
+		> h2 {
+			font-size: 1.8rem;
+			margin: 0;
+		}
+
+		> button[name="close-aside"] {
+			display: none;
+			color: var(--sidebar-color);
+		}
+	}
+
+	> [data-area="group-filter"] {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+
+		> .filter-item {
+			display: flex;
+			align-items: center;
+			gap: 0.8rem;
+			padding: 0.8rem 1.2rem;
+			border-radius: var(--control-border-radius);
+			border: 1px solid transparent;
+			cursor: pointer;
+			user-select: none;
+			transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+			> input[type="radio"] {
+				position: absolute;
+				opacity: 0;
+				pointer-events: none;
+			}
+
+			&:hover {
+				background-color: var(--body-bg-t);
+				color: var(--h-color);
+			}
+
+			&.is-active,
+			&:has( input:checked ) {
+				background-color: var(--body-bg-s);
+				border-color: var(--a-color);
+				color: var(--a-color);
+				font-weight: 500;
+			}
+		}
+	}
+}
+
+@media ( max-width: 900px ) {
+	@scope ( [data-area="muscles-aside"] ) {
+		> [data-area="aside-head"] > button[name="close-aside"] {
+			display: inline-flex;
+		}
+	}
+}
+
+@scope ( [data-area="muscles-catalog"] ) {
+	:scope {
+		display: flex;
+		flex-direction: column;
+		gap: 1.6rem;
+	}
+
+	> [data-area="catalog-bar"] {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.2rem;
+
+		> [data-area="search-box"] {
+			position: relative;
+			flex: 1 1 24rem;
+			display: flex;
+			align-items: center;
+
+			> i {
+				position: absolute;
+				left: 1.2rem;
+				color: var(--control-placeholder-color);
+				pointer-events: none;
+			}
+
+			> input {
+				width: 100%;
+				padding: 0.8rem 1.2rem 0.8rem 3.4rem;
+				border: var(--border-style);
+				border-radius: var(--control-border-radius);
+				background-color: var(--control-bg-color);
+				color: var(--control-color);
+				font: inherit;
+				outline: none;
+				transition: border-color 0.15s ease;
+
+				&::placeholder {
+					color: var(--control-placeholder-color);
+				}
+
+				&:focus {
+					border-color: var(--control-border-color-focus);
+				}
+			}
+		}
+
+		> [data-area="catalog-count"] {
+			font-size: 1.4rem;
+			color: var(--footer-color);
+			white-space: nowrap;
+		}
+	}
+
+	> [data-area="muscles-grid"] {
+		display: grid;
+		grid-template-columns: repeat( auto-fill, minmax( 18rem, 1fr ) );
+		gap: 1.4rem;
+
+		> .muscle-card {
+			display: flex;
+			flex-direction: column;
+			border: var(--border-style);
+			border-radius: var(--control-border-radius);
+			background-color: var(--body-bg-s);
+			overflow: hidden;
+			text-decoration: none;
+			transition: border-color 0.15s ease, transform 0.15s ease;
+
+			&[hidden] {
+				display: none;
+			}
+
+			&:hover {
+				border-color: var(--a-color);
+				text-decoration: none;
+
+				> .card-body > .card-title {
+					color: var(--a-color);
+				}
+			}
+
+			> .card-thumb {
+				aspect-ratio: 4 / 3;
+				background-color: #ffffff;
+				border-bottom: var(--border-style);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				overflow: hidden;
+
+				> img {
+					width: 100%;
+					height: 100%;
+					object-fit: contain;
+					display: block;
+				}
+			}
+
+			> .card-body {
+				padding: 1rem 1.2rem;
+				display: flex;
+				flex-direction: column;
+				gap: 0.4rem;
+
+				> .card-title {
+					font-size: 1.45rem;
+					font-weight: 500;
+					line-height: 1.35;
+					color: var(--h-color);
+					transition: color 0.15s ease;
+				}
+			}
+		}
+	}
+
+	> [data-area="catalog-empty"] {
+		padding: 3.2rem 1.6rem;
+		text-align: center;
+		color: var(--footer-color);
+		border: var(--border-style);
+		border-radius: var(--control-border-radius);
+		background-color: var(--body-bg-s);
+	}
+
+	> [data-area="pagination"] {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6rem;
+		padding-top: 0.6rem;
+
+		&[hidden] {
+			display: none;
+		}
+
+		> .page-btn {
+			min-width: 3.6rem;
+			height: 3.6rem;
+			padding: 0 1rem;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			border: var(--border-style);
+			border-radius: var(--control-border-radius);
+			background-color: var(--control-bg-color);
+			color: var(--control-color);
+			font: inherit;
+			font-size: 1.45rem;
+			cursor: pointer;
+			transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+			&:hover:not( :disabled ) {
+				border-color: var(--a-color);
+				color: var(--a-color);
+			}
+
+			&.is-active {
+				background-color: var(--primary-bg);
+				border-color: var(--primary-br);
+				color: var(--primary-color);
+				font-weight: 500;
+			}
+
+			&:disabled {
+				opacity: 0.45;
+				cursor: default;
+			}
+		}
+	}
+}
+
+@media ( max-width: 500px ) {
+	@scope ( [data-area="muscles-catalog"] ) {
+		> [data-area="muscles-grid"] {
+			grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+			gap: 1rem;
+		}
+	}
+}
+
+
+
+
+@scope ( [data-area="muscle-article"] ) {
+	:scope {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		min-width: 0;
+	}
+
+	& > .article-head {
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+
+		& > .group-badge {
+			align-self: flex-start;
+			font-size: 1.3rem;
+			font-weight: 500;
+			padding: 0.3rem 1rem;
+			border-radius: var(--control-border-radius);
+			border: var(--border-style);
+			background-color: var(--body-bg-s);
+			color: var(--a-color);
+		}
+
+		& > h1 {
+			font-size: clamp( 2.2rem, 3vw, 3rem );
+			line-height: 1.2;
+			margin: 0;
+		}
+	}
+
+	& > .article-media {
+		margin: 0;
+		width: 100%;
+		border: var(--border-style);
+		border-radius: var(--control-border-radius);
+		background-color: #ffffff;
+		overflow: hidden;
+
+		& > img {
+			display: block;
+			width: 100%;
+			max-width: 100%;
+			height: auto;
+		}
+	}
+
+	& > .article-functions,
+	& > .article-text {
+		padding: 1.8rem 2rem;
+		border: var(--border-style);
+		border-radius: var(--control-border-radius);
+		background-color: var(--body-bg-s);
+
+		& > h2 {
+			font-size: 1.9rem;
+			margin-bottom: 1.2rem;
+		}
+	}
+
+	& > .article-functions > ul {
+		margin: 0;
+		padding-left: 2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+
+	& > .article-text > .prose {
+		& > p {
+			margin-top: 0;
+			margin-bottom: 1.2rem;
+
+			&:last-child {
+				margin-bottom: 0;
+			}
+		}
+
+		& > h3 {
+			font-size: 1.65rem;
+			margin-top: 1.6rem;
+			margin-bottom: 0.8rem;
+		}
+
+		& > ul {
+			margin-top: 0;
+			margin-bottom: 1.2rem;
+			padding-left: 2rem;
+			display: flex;
+			flex-direction: column;
+			gap: 0.4rem;
+		}
+	}
+}
+
+@scope ( [data-area="muscle-related"] ) {
+	:scope {
+		display: flex;
+		flex-direction: column;
+		gap: 1.2rem;
+		min-width: 0;
+	}
+
+	& > h2 {
+		font-size: 1.8rem;
+		margin: 0;
+	}
+
+	& > [data-area="related-list"] {
+		display: flex;
+		flex-direction: column;
+		gap: 1.2rem;
+		min-width: 0;
+
+		& > .related-card {
+			display: flex;
+			flex-direction: column;
+			min-width: 0;
+			border: var(--border-style);
+			border-radius: var(--control-border-radius);
+			background-color: var(--body-bg-s);
+			overflow: hidden;
+			text-decoration: none;
+			transition: border-color 0.15s ease;
+
+			&:hover {
+				border-color: var(--a-color);
+				text-decoration: none;
+
+				& > .related-info > .related-title {
+					color: var(--a-color);
+				}
+			}
+
+			& > .related-thumb {
+				aspect-ratio: 4 / 3;
+				background-color: #ffffff;
+				border-bottom: var(--border-style);
+				overflow: hidden;
+
+				& > img {
+					width: 100%;
+					height: 100%;
+					object-fit: contain;
+					display: block;
+				}
+			}
+
+			& > .related-info {
+				padding: 0.8rem 1rem;
+				min-width: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 0.4rem;
+
+				& > .related-title {
+					font-size: 1.4rem;
+					font-weight: 500;
+					line-height: 1.3;
+					color: var(--h-color);
+					overflow-wrap: break-word;
+					transition: color 0.15s ease;
+				}
+
+				& > .related-desc {
+					display: none;
+					font-size: 1.35rem;
+					line-height: 1.4;
+					color: var(--body-color);
+				}
+			}
+		}
+	}
+}
+
+@media ( max-width: 900px ) {
+	@scope ( [data-area="muscle-related"] ) {
+		& > [data-area="related-list"] > .related-card {
+			display: grid;
+			grid-template-columns: 14rem minmax( 0, 1fr );
+			align-items: start;
+
+			& > .related-thumb {
+				border-bottom: none;
+				border-right: var(--border-style);
+				height: 100%;
+			}
+
+			& > .related-info {
+				padding: 1rem 1.2rem;
+
+				& > .related-title {
+					font-size: 1.55rem;
+					color: var(--a-color);
+				}
+
+				& > .related-desc {
+					display: -webkit-box;
+					-webkit-line-clamp: 3;
+					-webkit-box-orient: vertical;
+					overflow: hidden;
+				}
+			}
+		}
+	}
+}
+
+@media ( max-width: 500px ) {
+	@scope ( [data-area="muscle-related"] ) {
+		& > [data-area="related-list"] {
+			display: grid;
+			grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+			gap: 1rem;
+
+			& > .related-card {
+				display: flex;
+				flex-direction: column;
+
+				& > .related-thumb {
+					border-right: none;
+					border-bottom: var(--border-style);
+				}
+
+				& > .related-info {
+					padding: 0.8rem 1rem;
+
+					& > .related-title {
+						font-size: 1.35rem;
+						color: var(--h-color);
+					}
+
+					& > .related-desc {
+						display: none;
+					}
+				}
+			}
+		}
+	}
+}
+

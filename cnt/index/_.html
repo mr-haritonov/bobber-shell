@@ -12,8 +12,31 @@
 	</section>
 	<!--loop:sections-->
 	<section>
-		<h2>{{title}}</h2>
-		<p>{{text}}</p>
+		<div data-area="landing-preview">
+			<div class="section-head">
+				<h2>{{title}}</h2>
+				<p>{{text}}</p>
+			</div>
+
+			<!--if:bool(items)-->
+				<div class="preview-grid">
+					<!--loop:items-->
+						<a href="/muscles/{{uid}}/" class="preview-card">
+							<div class="card-thumb">
+								<img src="{{apic}}" alt="{{title}}" loading="lazy">
+							</div>
+							<span class="card-title">{{title}}</span>
+						</a>
+					<!--/loop:items-->
+				</div>
+			<!--/if-->
+
+			<!--if:isset(cta.href)-->
+				<div class="section-actions">
+					<a href="{{cta.href}}" class="btn btn-primary">{{cta.title}}</a>
+				</div>
+			<!--/if-->
+		</div>
 	</section>
 	<!--/loop:sections-->
 </main>

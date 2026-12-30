@@ -55,38 +55,20 @@
 
 	## ЗАДАЧА: Разделы «Каталог» и «Статья» с <aside> + Статический контракт JSON-справочников (Мышцы -> Упражнения)
 
-	### 1. Утверждённая архитектура и правила (НЕ НАРУШАТЬ)
-	* **Самодостаточность секций (Section-as-an-App):** системные шаблоны оболочки (`stc/layout/root/*`) не плодим под каждый тип страниц; в паспортах используется стандартный `"tpl": "/stc/layout/root/default.html"`, а `<aside data-side="left|right">` и `<main>` верстаются внутри шаблонов самой секции (`cnt/muscles/_.html`, `cnt/muscles/_item.html`).
-	* **Никакой магии в ядре (`SectionController.php` и `router.js` не усложняем поисками по ID):** каждый элемент карточки живёт в своей папке `cnt/{section}/a/{uid}/` (`_.page` с наследованием `"..."` от `_item.page`, свой `_.json` с полными данными и картинки `apic.jpg` + `bpic.jpg`).
-	* **UID-ы:** генерируются строго по стандарту `cryptoHelper.randomUUID()` (RFC4122 UUID v4). В JSON сохраняем `legacyId` (числовой ID из SQL-дампа) как мост для связывания упражнений с мышцами через таблицу тегов.
-	* **Единый формат статических JSON-справочников (Dataset Contract — подходит и для `bobber-shell`, и для ссылочных контролов `bobber-core` по статическому URL):**
-		- Ключ корневого списка определяет полноту данных: **`entities`** `{ [uid]: { ...full } }` — полный справочник (всё в одном файле); **`stubs`** `{ [uid]: { ...short } }` — индексная выжимка для списков/фильтров (не используем `items`, т.к. в `bobber` это конфиги UI-контролов).
-		- Ссылка на файл с полными данными: задаётся шаблоном `"entityUrl": "/cnt/muscles/a/{{uid}}/_.json"` в `meta` (или переопределяется персональным `entityUrl` внутри конкретного стаба). Поддерживает любые `{{path.to.prop}}` из объекта стаба через утилиту получения значения по пути (подходит и для поштучных `a/{uid}/_.json`, и для батч-шардов по датам/диапазонам ID). Внутри целевого файла полные записи лежат под ключом `"entities": { [uid]: { ... } }`.
-		- Перечисления (`enums`, например `enums.muscleGroups`) оформляются объектом по ключу `uid` (`{ [uid]: { uid, legacyId, title } }`) для $O(1)$ доступа и итерации через `<!--loop:enums.muscleGroups-->`.
-		- Из JSON убираем `createdAt`, `hits` и дублирующий `groupTitle` (оставляем только `groupUid` + описание связи в `meta.fields.groupUid.ref`).
-	* **Порядок обкатки:**
-		1. Сперва раздел **Мышцы** (`cnt/muscles/`) в индексном режиме (`stubs` в `cnt/muscles/_.json` + полные `entities` в `cnt/muscles/a/{uid}/_.json`), параллельно оттачиваем `<aside>` в каталоге (слева, фильтр по группам мышц, сворачивание под кнопку в шапке на `tablet`/`mobile`) и в статье (справа, «Смотрите также», перенос вниз на `tablet`/`mobile`).
-		2. Далее раздел **Упражнения** (`cnt/exercises/`) + связывание с UUID мышц по `legacyId`.
+	## ЗАДАЧА: Раздел «Упражнения» (`cnt/exercises/`) по паттерну «Каталог + Статья с <aside>»
 
-	### 2. Чек-лист следующего шага (Новый чат)
-	- [ ] Сгенерировать из SQL-дампов (`muscles` + `group_muscles`) корневой индекс `cnt/muscles/_.json` (`meta` + `enums.muscleGroups` + `stubs` на 32 мышцы с UUID v4 и `legacyId`) и таблицу соответствия `legacyId -> uid` для раскладки картинок `apic.jpg` / `bpic.jpg`.
-	- [ ] Создать паспорта и меню раздела мышц: `cnt/muscles/_nav.json`, `cnt/muscles/_.page` (`layout: "page"`, `aside: "left"`), `cnt/muscles/_item.page` (`layout: "page"`, `aside: "right"`, `back: "/muscles/"`).
-	- [ ] Сверстать и стилизовать шаблон каталога `cnt/muscles/_.html` + `_.css` (левый `<aside>` с радио-фильтром по `enums.muscleGroups`, сетка карточек 3/3/2 колонки по скриншотам, клиентская фильтрация).
-	- [ ] Сверстать и стилизовать шаблон карточки `cnt/muscles/_item.html` (описание `text`, список `functions`, правый `<aside>` «Смотрите также») + подготовить пачки папок `cnt/muscles/a/{uid}/` (`_.page` + `_.json`).
-	- [ ] Проверить и дошлифовать поведение `<aside>` в `lib/bobber/shell/css/mobile.css` и `tablet.css` (закрытие шторки фильтров, отступы, адаптив).
+	### 1. Закреплённый паттерн раздела (обкатан на `cnt/muscles/`)
+	* **Паспорта и шаблоны:** `_.page` (`aside: "left"`, `tpl: "/stc/layout/root/default.html"`) + `_.html` (`<aside data-side="left">` + `<main>`) для каталога; `_item.page` (`aside: "right"`, `back: "/exercises/"`, `html.content: "/cnt/exercises/_item.html"`) + `_item.html` для карточки.
+	* **Лёгкий индекс vs полные карточки:** в `cnt/exercises/_.json` храним только `meta`, `enums` и лёгкие `stubs` (без `legacyId` и тяжёлых текстов); полные `entities.{uid}` с `legacyId` и привязанными UUID мышц раскладываем по `cnt/exercises/a/{uid}/_.json` (при необходимости — одноразовым PHP-скриптом миграции из SQL-дампа и архива медиа).
+	* **CSS Nesting в `@scope`:** вложенные дочерние селекторы внутри `@scope` оформляем строго через `& >` (голый `>` без `&` браузер игнорирует); для мобильной/планшетной адаптации предусмотрены отдельные файлы `_.mobile.css`, `_.tablet.css`, `_.desktop.css`.
+	* **Таблица связки мышц (`legacyId -> UUID` из `cnt/muscles/`):**
+	  - Группы мышц (`group_muscles`): `1: 53a6fef0-b088-4e1a-912d-a1d754755a02` (Плечи), `2: 57dd7042-ccf6-4a81-9a1a-af57a3e040af` (Грудь), `3: 3cd1b1b1-f278-4310-8159-2e8c010eee5f` (Спина), `4: 75ec3539-397d-444c-b80b-86f4c25fc476` (Руки), `5: e656c56c-ec13-4ec8-8eb7-ec09d31bc3af` (Ноги), `6: b2b9987a-2fb1-4be1-9b3b-9f975bf7a301` (Живот).
+	  - Мышцы (`muscles`): `3: 3586fd97-2c67-4b82-9ead-182f0b8f149c`, `4: df3fd0c1-aa00-4586-b658-5b48fad06db9`, `9: 1cb50fcc-8d7b-4860-ab37-c2e29f45e76b`, `10: f803f1a1-ce1c-4539-ac68-04e59f874a99`, `11: 7101d89f-a8dc-4d15-9070-6303f5a00a57`, `12: aa5c707a-d4e1-4f64-97eb-704a63a68bb3`, `13: 22ffe6d9-bead-4e9a-b981-0ac36d9473c6`, `14: b0d6a1a3-d2f9-47be-b21f-4e7d14ebce5c`, `15: 5f2fe053-3456-47ba-a4f1-3021da948105`, `16: 7214b5bb-186f-44f2-aabe-87680963137e`, `17: a8d913ad-99f0-42aa-9e80-7f6027410681`, `18: bd69487a-c9ee-4d96-933d-d46935ebf160`, `19: 4199eeac-7e55-46da-a4b5-3b1b69428285`, `21: f663af66-a790-4e3d-ac46-7556a869118d`, `22: 4865c54e-1023-4a34-93ae-efc8e211c891`, `23: ee52b01e-bd57-427e-ab8a-5625cea65b7c`, `24: cfaadb46-d4fb-4851-a862-0135fc4cf807`, `25: e4b72d56-6ca5-442e-95a5-7bbeff5c24ba`, `27: 6a1f51ae-0abc-43b2-b029-643a3b3966d6`, `28: 75471f21-cc1f-42a9-9e4c-06c0fa7ad31f`, `29: 1b5b1806-400a-4465-a519-08dade827c8e`, `30: 99bd2f84-9807-4606-8150-c3461f24f590`, `31: 5c87174a-ecab-4a7e-bd6d-23b1eea6f397`, `32: 233a8c4b-e5d5-4b52-8ddc-dc351d923f6c`, `33: 1f21a8a8-06b9-4b0d-8d8b-c12bee8d0fa3`, `34: 6771599d-1258-403d-8682-513034e234fa`, `35: 393b1c2b-110a-47a1-80c0-afde54ca8f11`, `36: b9201fc3-93a7-418e-8486-ce8382e6ebbf`, `37: e888da8e-916a-4956-a029-4389b003330b`, `38: 43cc107b-ee86-4f5d-9f39-e9f01b65d76e`, `39: 0f23861d-e41d-4881-addb-d7884ab57463`, `40: b6119a4e-b8d6-492b-a949-bbe055aac45a`, `41: 66b1ef09-93b1-4f62-9bae-bbb4ea641fc3`, `42: f1324e4d-c491-4dcb-9588-f4020dbb3ebe`, `43: 43ca8fc3-98b0-4e45-b119-c686be32ee81`, `44: 26f59735-6f41-4ab0-9e1c-a39acaff870b`, `45: 63ab966b-69ce-4a0b-94da-d7593f48f7a3`, `46: 6a968b8e-2d5c-4e52-851e-86c56a07a6ed`, `47: b4f63ca2-7209-4d33-88cf-0368c14d4b4f`, `48: 906ec8aa-04db-44e6-a009-2d51b02ad38c`, `49: bf8bd4e7-4820-4f4a-8329-f65dd32b9ab8`, `50: 5b76dc78-0145-4f43-a9f8-97cf3c40ee9f`, `52: e9c4a67c-9b70-4109-ad46-92c73d192c5f`, `53: e16de831-45ef-4fe1-93b9-f1e8f3b0a879`, `54: ec0a8734-4011-4a0d-bb69-903323f3fb3f`, `55: 6f62ba98-123e-409d-a56f-a13dc1b7d1ae`, `56: 06532e2a-e9b4-4279-a78b-50bcdda9a997`.
 
-	### 3. Входные файлы для старта нового чата (Промт-запрос на старт)
-	При старте нового чата прикрепить к `.aic` и `.aic.todo`:
-	- SQL-дампы: `muscles.sql` и `group_muscles.sql`
-	- Утилиты `bobber-core`: `core.js` и `cryptoHelper.js`
-	- Скриншоты визуала: 6 скриншотов каталога и карточки (mobile / tablet / desktop)
-	- Файлы оболочки (по протоколу «Карта -> Исходник»):
-	  https://raw.githubusercontent.com/mr-haritonov/bobber-shell/main/stc/layout/header/default.html
-	  https://raw.githubusercontent.com/mr-haritonov/bobber-shell/main/lib/bobber/shell/css/desktop.css
-	  https://raw.githubusercontent.com/mr-haritonov/bobber-shell/main/lib/bobber/shell/css/tablet.css
-	  https://raw.githubusercontent.com/mr-haritonov/bobber-shell/main/lib/bobber/shell/css/mobile.css
-	  https://raw.githubusercontent.com/mr-haritonov/bobber-shell/main/lib/bobber/utils/template.js
-
+	### 2. Чек-лист следующего шага
+	- [ ] Получить SQL-дамп `exercises` (и таблицы связей с мышцами/инвентарём) + архив медиа; сгенерировать `cnt/exercises/_.json` (`stubs` + `enums`) и разложить `cnt/exercises/a/{uid}/` (`_.page`, `_.json` с `entities`, картинки/кадры) с пересборкой `legacyId` мышц в UUID.
+	- [ ] Создать паспорта `cnt/exercises/_nav.json`, `_.page`, `_item.page` и шаблоны `_.html`, `_item.html` (с выводом целевых и вспомогательных мышц со ссылками на `/muscles/{uid}/`).
+	- [ ] Разнести адаптивные стили каталогов/карточек из `@media` в раздельные `_.mobile.css`, `_.tablet.css`, `_.desktop.css`.
 
 
 
@@ -143,6 +125,13 @@
 
 ///////////////////////////////////////////////////////////////////////////////
 { // ЛОГ ВНЕДРЕНИЙ ( ПОСЛЕДНИЕ ФИКСЫ )
+
+	## 2026-12-30 -[x] Эталонный раздел «Каталог + Статья с <aside>» (`cnt/muscles/`), витрина лендинга и фикс `footer`
+
+	* Обкатана модель самодостаточной секции (`Section-as-an-App`) на базе `cnt/muscles/`: лёгкий индекс `_.json` (`meta`, `enums.muscleGroups`, `stubs` на 47 записей с UUID v4) + индивидуальные папки `cnt/muscles/a/{uid}/` (`_.page`, `_.json` с `entities` и `legacyId`, `apic.jpg`, `bpic.jpg`), развёрнутые из SQL-дампа.
+	* Собраны каталог (`_.page`, `_.html`, `_.css`, `_.js` с левым `<aside>` фильтра групп, поиском и пагинацией) и карточка (`_item.page`, `_item.html`, `_item.js` с правым `<aside>` «Смотрите также» и адаптацией под светлую/тёмную темы).
+	* В `lib/bobber/shell/css/base.css` для `> footer` добавлен `order: 10`, исправивший порядок подвала ниже правого `<aside>` на мобильных и планшетных экранах.
+	* На главный лендинг (`cnt/index/_.html`, `_.json`, `_.css`) добавлена секция-витрина с превью-карточками и переходом в каталог.
 
 
 	## 2026-12-30 -[x] Поддержка GitHub Pages и подкаталогов (BASE_PATH, 404.html, .nojekyll)

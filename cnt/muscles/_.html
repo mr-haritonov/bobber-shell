@@ -1,0 +1,52 @@
+<aside data-side="left" data-area="muscles-aside">
+	<div data-area="aside-head">
+		<h2>Группы мышц</h2>
+		<button type="button" name="close-aside" class="btn btn-icon" title="Закрыть фильтры">
+			<i class="bi bi-x-lg"></i>
+		</button>
+	</div>
+
+	<div data-area="group-filter">
+		<label class="filter-item is-active">
+			<input type="radio" name="muscle-group" value="" checked>
+			<span>Все мышцы</span>
+		</label>
+		<!--loop:enums.muscleGroups-->
+			<label class="filter-item">
+				<input type="radio" name="muscle-group" value="{{val.uid}}">
+				<span>{{val.title}}</span>
+			</label>
+		<!--/loop:enums.muscleGroups-->
+	</div>
+</aside>
+
+<main>
+	<div data-area="muscles-catalog">
+		<div data-area="catalog-bar">
+			<div data-area="search-box">
+				<i class="bi bi-search"></i>
+				<input type="search" name="muscle-search" placeholder="Поиск мышцы по названию...">
+			</div>
+			<div data-area="catalog-count"></div>
+		</div>
+
+		<div data-area="muscles-grid">
+			<!--loop:stubs-->
+				<a href="/muscles/{{val.uid}}/" class="muscle-card" data-uid="{{val.uid}}" data-group="{{val.groupUid}}">
+					<div class="card-thumb">
+						<img src="{{val.apic}}" alt="{{val.title}}" loading="lazy">
+					</div>
+					<div class="card-body">
+						<span class="card-title">{{val.title}}</span>
+					</div>
+				</a>
+			<!--/loop:stubs-->
+		</div>
+
+		<div data-area="catalog-empty" hidden>
+			По выбранным условиям мышцы не найдены.
+		</div>
+
+		<nav data-area="pagination" aria-label="Страницы каталога"></nav>
+	</div>
+</main>

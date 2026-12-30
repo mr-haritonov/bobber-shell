@@ -1,0 +1,7 @@
+[
+	{ "title": "Все мышцы", "href": "/muscles/" },
+	{ "title": "Справочник упражнений", "href": "/exercises/" },
+	{ "title": "Программы тренировок", "href": "/programs/" },
+	{ "title": "Инструменты", "href": "/tools/" },
+	{ "title": "На главную", "href": "/" }
+]

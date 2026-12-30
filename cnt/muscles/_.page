@@ -1,0 +1,18 @@
+{
+	"layout": "page",
+	"aside": "left",
+	"width": "boxed",
+	"title": "Мышцы",
+	"description": "Анатомический справочник мышц человека: строение, расположение и основные функции.",
+	"tpl": "/stc/layout/root/default.html",
+	"opts": "/cnt/muscles/_.json",
+	"styles": [ "base" ],
+	"libs": [
+		{ "src": "/cnt/muscles/_.js", "module": true }
+	],
+	"cache": [
+		"/cnt/muscles/_.css",
+		"/cnt/muscles/_item.page",
+		"/cnt/muscles/_item.html"
+	]
+}

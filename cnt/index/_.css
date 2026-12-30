@@ -14,6 +14,81 @@ html[data-layout="landing"] > body > main > section {
     }
 }
 
+@scope ( [data-area="landing-preview"] ) {
+	:scope {
+		display: flex;
+		flex-direction: column;
+		gap: 2.4rem;
+	}
+
+	> .section-head {
+		max-width: 62rem;
+
+		> h2 {
+			margin-bottom: 0.8rem;
+		}
+
+		> p {
+			margin: 0;
+			color: var(--navsite-color);
+			font-size: 1.7rem;
+		}
+	}
+
+	> .preview-grid {
+		display: grid;
+		grid-template-columns: repeat( auto-fill, minmax( 24rem, 1fr ) );
+		gap: 1.4rem;
+
+		> .preview-card {
+			display: flex;
+			flex-direction: column;
+			border: var(--border-style);
+			border-radius: var(--control-border-radius);
+			background-color: var(--body-bg-s);
+			overflow: hidden;
+			text-decoration: none;
+			transition: border-color 0.15s ease;
+
+			&:hover {
+				border-color: var(--a-color);
+				text-decoration: none;
+
+				> .card-title {
+					color: var(--a-color);
+				}
+			}
+
+			> .card-thumb {
+				aspect-ratio: 4 / 3;
+				background-color: #ffffff;
+				border-bottom: var(--border-style);
+				overflow: hidden;
+
+				> img {
+					width: 100%;
+					height: 100%;
+					object-fit: contain;
+					display: block;
+				}
+			}
+
+			> .card-title {
+				padding: 1rem 1.2rem;
+				font-size: 1.45rem;
+				font-weight: 500;
+				line-height: 1.35;
+				color: var(--h-color);
+				transition: color 0.15s ease;
+			}
+		}
+	}
+
+	> .section-actions {
+		display: flex;
+	}
+}
+
 @scope ([data-area="hero"]) {
 
     [data-area="hero-inner"] {

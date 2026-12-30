@@ -38,6 +38,11 @@ Bobber Shell — движок оболочки страницы (над `<main>`
   3. Состояние страницы (`_.json` — чистый объект `opts` для шаблонизатора и контролов `bobber`):
      - Содержит бизнес-данные (`data`), конфиги контролов (`items`), справочники (`enums`) и любой стейт страницы без служебных мета-полей. Подключается паспортом через `"opts": "/cnt/{section}/.../_.json"` (если страница статическая, `"opts"` не задаётся).
 
+* Самодостаточность секций и стандарт статических справочников (Section-as-an-App):
+  - Системные обвязки (`stc/layout/root/*`) не плодятся под конкретные разделы: для каталогов и статей используется базовый `"tpl": "/stc/layout/root/default.html"`, а `<aside data-side="left|right">` и `<main>` верстаются прямо в шаблонах секции (`cnt/{section}/_.html`, `cnt/{section}/_item.html`).
+  - Типовые карточки раздела наследуют общий паспорт `_item.page` через `"..."` и переиспользуют единый шаблон `"html": { "content": "/cnt/{section}/_item.html" }`, при этом каждая карточка живёт в своей папке `cnt/{section}/a/{uid}/` (`_.page`, `_.json`, медиа).
+  - Статические JSON-справочники разделяются на лёгкий индекс (`stubs` + `enums` + `meta.entityUrl` в `cnt/{section}/_.json`) и полные записи (`entities` по ключу `uid` в `cnt/{section}/a/{uid}/_.json`, где хранится `legacyId` для миграции связей между разделами).
+
 * Контекстная навигация разделов (Section-Scoped Nav — `cnt/{section}/_nav.json`):
   - Вместо единого глобального меню каждый раздел имеет собственное меню шторки `[data-area="nav"]` в `cnt/{section}/_nav.json` (на главной `cnt/index/_nav.json` — список разделов сайта, внутри раздела — верхний уровень его оглавления/подразделов, который сохраняется и при переходе в карточки `cnt/{section}/a/{id}/`).
   - Для ручных разделов `_nav.json` создаётся вручную; для разделов с БД `SectionController::loadNav()` при отсутствии файла на диске вызывает переопределяемый `buildSectionNav()` и кэширует результат в `cnt/{section}/_nav.json`.
@@ -126,6 +131,17 @@ bobber-shell/
 │   │   └── a/
 │   │       ├── icon-font/               # Редактор шрифтов IconFont Studio WOFF2 (_.page.json, _.html, _.css, js/, fonts/)
 │   │       └── ai-context/              # Сборщик контекста для ИИ (_.page.json, _.html)
+│   ├── muscles/                         # Эталонный раздел «Каталог + Статья с <aside>» (/muscles/ и /muscles/{uid}/)
+│   │   ├── _nav.json                    # Контекстное меню раздела
+│   │   ├── _.page                       # Паспорт каталога (layout: "page", aside: "left", opts: "/cnt/muscles/_.json")
+│   │   ├── _.json                       # Лёгкий индекс справочника (meta + enums.muscleGroups + stubs без legacyId)
+│   │   ├── _.html                       # Шаблон каталога (<aside data-side="left"> с фильтром + <main> с сеткой и пагинацией)
+│   │   ├── _.css                        # Стили каталога и карточки (@scope с нативным CSS Nesting `& >`)
+│   │   ├── _.js                         # Клиентский контроллер каталога (фильтрация, поиск, пагинация, закрытие шторки)
+│   │   ├── _item.page                   # Общий паспорт карточки (layout: "page", aside: "right", back: "/muscles/", html.content)
+│   │   ├── _item.html                   # Общий шаблон карточки (<main> + <aside data-side="right"> «Смотрите также»)
+│   │   ├── _item.js                     # Клиентский контроллер карточки (бейдж группы + «Смотрите также» из _.json)
+│   │   └── a/{uid}/                     # Папки элементов (_.page, _.json с entities.{uid} и legacyId, apic.jpg, bpic.jpg)
 │   └── notFound/                        # Страница 404 (папки в camelCase без тирешек)
 │       ├── _.page.json                  # Паспорт 404
 │       ├── _.html                       # HTML-шаблон 404

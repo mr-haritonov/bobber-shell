@@ -176,6 +176,7 @@ html {
             font-size: var(--footer-fsize);
             padding-block: 1.6rem;
             margin-top: auto;
+			order: 10;
         }
     }
 

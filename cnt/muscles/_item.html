@@ -1,0 +1,39 @@
+<!--loop:entities-->
+<main>
+	<article data-area="muscle-article" data-uid="{{val.uid}}" data-group="{{val.groupUid}}">
+		<header class="article-head">
+			<span class="group-badge" data-area="muscle-group-label" hidden></span>
+			<h1>{{val.title}}</h1>
+		</header>
+
+		<figure class="article-media">
+			<img src="{{val.bpic}}" alt="{{val.title}}">
+		</figure>
+
+		<!--if:isset(val.text)-->
+			<section class="article-text">
+				<h2>Описание мышцы</h2>
+				<div class="prose">
+					{{{val.text}}}
+				</div>
+			</section>
+		<!--/if-->
+
+		<!--if:bool(val.functions)-->
+			<section class="article-functions">
+				<h2>Функции мышцы</h2>
+				<ul>
+					<!--loop:val.functions-->
+						<li>{{value}}</li>
+					<!--/loop:val.functions-->
+				</ul>
+			</section>
+		<!--/if-->
+	</article>
+</main>
+
+<aside data-side="right" data-area="muscle-related">
+	<h2>Смотрите также</h2>
+	<div data-area="related-list"></div>
+</aside>
+<!--/loop:entities-->

@@ -1,0 +1,19 @@
+{
+	"layout": "page",
+	"aside": "right",
+	"width": "boxed",
+	"back": "/muscles/",
+	"tpl": "/stc/layout/root/default.html",
+	"html": {
+		"content": "/cnt/muscles/_item.html"
+	},
+	"styles": [ "base" ],
+	"libs": [
+		{ "src": "/cnt/muscles/_item.js", "module": true }
+	],
+	"cache": [
+		"/cnt/muscles/_.css",
+		"/cnt/muscles/_item.html",
+		"/cnt/muscles/_.json"
+	]
+}
