@@ -80,7 +80,7 @@ bobber-shell/
 ├── .htaccess                            # Единая точка входа (index.php?url=...), 301 редирект на trailing slash, MIME (.mjs, .wasm, .jsbg)
 ├── .nojekyll                            # Отключение Jekyll на GitHub Pages (чтобы публиковались файлы с префиксом _)
 ├── index.php                            # SSR-точка входа: константы PUBLIC_ROOT, APP_ROOT, SECTION_NOT_FOUND и запуск Router
-├── 404.html                             # Единая статическая точка входа оболочки для GitHub Pages (SPA/Offline fallback)
+├── 404.html                             # Единая статическая точка входа оболочки для Git-хостингов (SPA/Offline fallback, авто-<base href> для *.github.io)
 ├── manifest.webmanifest                 # PWA-манифест для оффлайн-режима и установки приложения
 ├── logo.svg                             # Векторный логотип в шапку (fill="currentColor", viewBox 32x32)
 ├── favicon.svg                          # Адаптивная SVG-фавиконка под light/dark темы ОС
@@ -185,6 +185,7 @@ bobber-shell/
   - Внутри JS-модулей (`import ... from`), CSS (`@font-face`, `url(...)`) и `manifest.webmanifest` **строго запрещены** абсолютные пути от корня домена (`/lib/...`, `/fonts/...`, `/cnt/...`).
   - Все связи между модулями и ассетами оформляются только **относительными путями** (`./`, `../`, `../../../../../lib/bobber/bobber.js`) либо резолвятся динамически от `import.meta.url` / `self.location.href` — это гарантирует одинаковую работу приложения как в корне домена (`/`), так и в подпапке статического хостинга (`/{repo-name}/`, GitHub Pages).
   - Абсолютные пути от корня (`/cnt/...`, `/stc/...`, `/tools/`) допускаются только в декларативных JSON-паспортах (`_.page`, `_nav.json`) и директивах `<!--part:/...-->`, где `OfflineRouter` и `template.js` автоматически подставляют вычисленный `BASE_PATH`.
+  - Хостинг-адаптация (`404.html`): базовый путь `<base href>` при холодном старте статического хостинга вычисляется в инлайн-скрипте в `<head>` файла `404.html` (по умолчанию поддерживается `*.github.io`; для других Git-площадок вроде GitVerse достаточно добавить проверку их домена в условие `location.hostname` в `404.html`).
 
 
 ---
