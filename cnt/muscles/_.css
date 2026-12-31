@@ -462,6 +462,7 @@
 }
 
 @media ( max-width: 500px ) {
+
 	@scope ( [data-area="muscle-related"] ) {
 		& > [data-area="related-list"] {
 			display: grid;
@@ -492,5 +493,6 @@
 			}
 		}
 	}
+
 }
 
