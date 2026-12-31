@@ -67,12 +67,11 @@ class MuscleArticle {
 
 		} ) );
 
-		let baseMusclesUrl = new URL( './', import.meta.url );
 		let siteRootUrl = new URL( '../../', import.meta.url );
 
 		this.#relatedList.innerHTML = enriched.map( ( item ) => {
 
-			let href = new URL( `${item.uid}/`, baseMusclesUrl ).pathname;
+			let href = new URL( `muscles/${item.uid}/`, siteRootUrl ).pathname;
 			let imgSrc = new URL( item.apic.replace( /^\/+/, '' ), siteRootUrl ).pathname;
 			let descHtml = item.excerpt ? `<span class="related-desc">${this.#escapeHtml( item.excerpt )}</span>` : '';
 
