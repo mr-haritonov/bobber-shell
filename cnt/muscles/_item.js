@@ -33,8 +33,7 @@ class MuscleArticle {
 		let currentUid = this.#article.dataset.uid || '';
 		let groupUid = this.#article.dataset.group || '';
 
-		let indexUrl = new URL( './_.json', import.meta.url ).pathname;
-		let indexData = await this.#fetchJson( indexUrl );
+		let indexData = await this.#fetchJson( bobber.shell.url( '/cnt/muscles/_.json' ) );
 
 		if( !indexData || typeof indexData !== 'object' ) return;
 
@@ -58,8 +57,7 @@ class MuscleArticle {
 
 		let enriched = await Promise.all( related.map( async ( item ) => {
 
-			let itemUrl = new URL( `./a/${item.uid}/_.json`, import.meta.url ).pathname;
-			let fullData = await this.#fetchJson( itemUrl );
+			let fullData = await this.#fetchJson( bobber.shell.url( `/cnt/muscles/a/${item.uid}/_.json` ) );
 			let rawHtml = fullData?.entities?.[ item.uid ]?.text || '';
 			let excerpt = this.#makeExcerpt( rawHtml, 170 );
 
@@ -67,16 +65,12 @@ class MuscleArticle {
 
 		} ) );
 
-		let siteRootUrl = new URL( '../../', import.meta.url );
-
 		this.#relatedList.innerHTML = enriched.map( ( item ) => {
 
-			let href = new URL( `muscles/${item.uid}/`, siteRootUrl ).pathname;
-			let imgSrc = new URL( item.apic.replace( /^\/+/, '' ), siteRootUrl ).pathname;
 			let descHtml = item.excerpt ? `<span class="related-desc">${this.#escapeHtml( item.excerpt )}</span>` : '';
 
-			return `<a href="${href}" class="related-card">`
-				+ `<div class="related-thumb"><img src="${imgSrc}" alt="${this.#escapeHtml( item.title )}" loading="lazy"></div>`
+			return `<a href="${bobber.shell.url( `/muscles/${item.uid}/` )}" class="related-card">`
+				+ `<div class="related-thumb"><img src="${bobber.shell.url( item.apic )}" alt="${this.#escapeHtml( item.title )}" loading="lazy"></div>`
 				+ `<div class="related-info"><span class="related-title">${this.#escapeHtml( item.title )}</span>${descHtml}</div>`
 				+ `</a>`;
 
